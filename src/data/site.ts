@@ -130,14 +130,14 @@ export const team: TeamMember[] = [
     photo: '/team/boban.jpg', wpNames: ['Boban Ilik'],
   },
   {
-    id: 'igor', name: 'Igor', fullName: 'Igor Ristovski', role: 'Graphics & Web',
-    bio: 'Graphic and web designer with eight years as a mentor and teacher in graphic design.',
-    photo: '/team/igor.jpg', wpNames: ['Igor Ristovski'],
-  },
-  {
     id: 'angela', name: 'Angela', fullName: 'Angela Ash', role: 'Content Editor',
     bio: '10+ years in the industry. Angela makes sure the content is compelling and actionable.',
     photo: '/team/angela.jpg', wpNames: ['Angela Ash'],
+  },
+  {
+    id: 'igor', name: 'Igor', fullName: 'Igor Ristovski', role: 'Graphics & Web',
+    bio: 'Graphic and web designer with eight years as a mentor and teacher in graphic design.',
+    photo: '/team/igor.jpg', wpNames: ['Igor Ristovski'],
   },
 ];
 
