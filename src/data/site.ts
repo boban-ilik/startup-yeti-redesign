@@ -108,17 +108,25 @@ export interface TeamMember {
   name: string;
   fullName: string;
   role: string;
+  /** Short bio for tight spots (home team list, article author box). */
   bio: string;
+  /** Full bio where there is room (About page). Falls back to bio. */
+  longBio?: string;
   photo: string;
   /** WordPress author display names that map to this person. */
   wpNames: string[];
 }
 
-// Real team only, bios from the 2024 About page (paraphrased minimally).
+/** Boban's bio, the owner's own text (verbatim). */
+export const BOBAN_BIO = "Boban Ilik has spent almost 10 years working across outreach, link-building, and SEO. Endlessly curious, he believes the best links still start with a real relationship, and that the boring parts of the job are the ones worth automating. He's passionate about building the tools and AI workflows that turn a day of manual work into something the whole team can run in minutes. Boban is a speaker at SaaS SEO Alliance, SEO Reborn Summit, and AllWeb, an IMG Courses roundtable guest, and one of the founders of SEO Connect Macedonia.";
+export const BOBAN_ROLE = 'Marketing Engineer & Outreach Manager, Flow Agency';
+
+// Real team only. Boban's role and bio are the owner's text; Igor's and Angela's come from the 2024 About page (paraphrased minimally).
 export const team: TeamMember[] = [
   {
-    id: 'boban', name: 'Boban', fullName: 'Boban Ilik', role: 'Content & Outreach',
-    bio: "Entering his sixth year as an Outreach Specialist. Boban works on getting Startup Yeti's content onto the first page of Google.",
+    id: 'boban', name: 'Boban', fullName: 'Boban Ilik', role: BOBAN_ROLE,
+    bio: 'Boban Ilik has spent almost 10 years working across outreach, link-building, and SEO. Endlessly curious, he believes the best links still start with a real relationship, and that the boring parts of the job are the ones worth automating.',
+    longBio: BOBAN_BIO,
     photo: '/team/boban.jpg', wpNames: ['Boban Ilik'],
   },
   {

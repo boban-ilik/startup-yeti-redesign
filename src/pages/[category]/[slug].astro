@@ -442,6 +442,7 @@ const relatedRows = relatedPosts.map((r) => ({ slug: r.slug, url: `/${r.category
           <Avatar src={authorPhoto} name={authorName} />
           <div>
             <h3>Written by {member ? member.name : authorName}</h3>
+            {member && <span class="role">{member.role}</span>}
             {member && <p>{member.bio}</p>}
             <p><a href="/about">About the team</a></p>
           </div>

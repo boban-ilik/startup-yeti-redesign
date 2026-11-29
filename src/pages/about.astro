@@ -5,6 +5,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import TeamList from "../components/TeamList.astro";
 import CalcPromo from "../components/CalcPromo.astro";
 import Signup from "../components/Signup.astro";
+import { BOBAN_BIO, BOBAN_ROLE } from "../data/site";
 
 const siteUrl = "https://www.startupyeti.com";
 const pageUrl = `${siteUrl}/about`;
@@ -13,14 +14,11 @@ const pageDescription = "Meet Boban Ilik, AI Growth Marketer and Outreach Manage
 
 const author = {
   name: "Boban Ilik",
-  title: "AI Growth Marketer & Outreach Manager",
+  title: BOBAN_ROLE,
   photo: "https://www.flow-agency.com/wp-content/uploads/2024/01/IMG_4990.jpg",
   linkedin: "https://www.linkedin.com/in/bobanilik/",
-  bio: [
-    "Boban Ilik is an AI Growth Marketer and Outreach Manager with deep expertise in link-building, multilingual outreach strategy, and AI-driven growth. He founded Startup Yeti to give founders a no-fluff resource for navigating remote work, team management, and startup scaling — the things he works on every day.",
-    "His professional work spans executing high-impact link-building campaigns, building strategic partnerships, and applying AI tooling to growth workflows. He follows the work of leading SEO minds including Lily Ray, Kevin Indig, and Gael Breton, and recommends The Authority Hacker podcast to anyone serious about building an online presence.",
-    "Outside of work, Boban recharges with hiking, mountain biking, and snowboarding — and spends as much time as possible with his family."
-  ],
+  // Owner-supplied bio (verbatim); also the Person description in the ProfilePage JSON-LD.
+  bio: [BOBAN_BIO],
   expertise: [
     "AI-Driven Growth Marketing",
     "Outreach & Link Building",
@@ -149,7 +147,7 @@ const author = {
         <h2>Who works on the guides</h2>
         <p>Three people write, edit and design the guides on Startup Yeti.</p>
       </div>
-      <TeamList />
+      <TeamList long />
     </div>
   </section>
 
@@ -162,8 +160,7 @@ const author = {
         <p><a href={author.linkedin} target="_blank" rel="noopener noreferrer">Boban on LinkedIn →</a></p>
       </div>
       <div class="about-copy profile">
-        {/* Display copy only: em dashes become commas; the JSON-LD above keeps bio[0] verbatim. */}
-        {author.bio.map((para) => <p>{para.replace(/ — /g, ', ')}</p>)}
+        {author.bio.map((para) => <p>{para}</p>)}
         <div class="profile-lists">
           <div>
             <h3 class="label">Expertise</h3>
