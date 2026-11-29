@@ -1,5 +1,7 @@
 ---
 // src/pages/resources/plg-brand-audit-checklist.astro
+// PLG + Brand audit (Summit design). Questions, notes, scoring and print/PDF behaviour unchanged.
+import BaseLayout from "../../layouts/BaseLayout.astro";
 const siteUrl = "https://www.startupyeti.com";
 const pageUrl = `${siteUrl}/resources/plg-brand-audit-checklist`;
 const title = "PLG + Brand Audit: 10 Questions to Diagnose Your Growth Ceiling | Startup Yeti";
@@ -90,38 +92,14 @@ const sections = [
 
 const allItems = sections.flatMap(s => s.items);
 ---
-
-<!doctype html>
-<html lang="en" class="scroll-smooth">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
-
-    <!-- Primary Meta Tags -->
-    <title>{title}</title>
-    <meta name="title" content={title} />
-    <meta name="description" content={description} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="googlebot" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href={pageUrl} />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={pageUrl} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${siteUrl}/logo.png`} />
-    <meta property="og:site_name" content="Startup Yeti" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={pageUrl} />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${siteUrl}/logo.png`} />
-
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={pageUrl}
+  ogImage={`${siteUrl}/logo.png`}
+  ogLocale={false}
+>
+  <Fragment slot="head">
     <!-- JSON-LD -->
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
@@ -141,380 +119,96 @@ const allItems = sections.flatMap(s => s.items);
         "text": item.note
       }))
     })} />
+  </Fragment>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet" />
+  <!-- Print-only header (hidden on screen, shown in PDF) -->
+  <div class="print-header print-only">
+    <img src="/logo.png" alt="Startup Yeti" style="height:30pt; width:auto; object-fit:contain" />
+    <div style="text-align:right; font-size:8pt; color:#64748b; line-height:1.6">
+      <div style="font-weight:700; color:#0c4a6e">PLG + Brand Audit Checklist</div>
+      <div>startupyeti.com/resources/plg-brand-audit-checklist</div>
+      <div id="print-date"></div>
+    </div>
+  </div>
 
-    <style>
-      /* ── Page setup ───────────────────────────────────────────── */
-      @page {
-        size: A4;
-        margin: 1.5cm 1.8cm;
-      }
-
-      /* ── Screen-only ──────────────────────────────────────────── */
-      @media screen {
-        .print-only { display: none; }
-      }
-
-      /* ── Custom checkbox (screen) ─────────────────────────────── */
-      .audit-checkbox {
-        appearance: none;
-        -webkit-appearance: none;
-        width: 1.375rem;
-        height: 1.375rem;
-        border: 2px solid #cbd5e1;
-        border-radius: 0.375rem;
-        cursor: pointer;
-        transition: all 0.2s;
-        flex-shrink: 0;
-        position: relative;
-        background: white;
-      }
-      .audit-checkbox:checked {
-        background: #0284c7;
-        border-color: #0284c7;
-      }
-      .audit-checkbox:checked::after {
-        content: '';
-        position: absolute;
-        left: 4px;
-        top: 1px;
-        width: 10px;
-        height: 6px;
-        border: 2.5px solid white;
-        border-top: none;
-        border-right: none;
-        transform: rotate(-45deg);
-      }
-      .audit-checkbox:hover:not(:checked) {
-        border-color: #0284c7;
-        background: #f0f9ff;
-      }
-
-      /* Item checked state */
-      .checklist-item.checked .item-text {
-        color: #475569;
-        text-decoration: line-through;
-        text-decoration-color: #94a3b8;
-      }
-      .checklist-item.checked { background: #f8fafc !important; }
-
-      /* ── Print styles ─────────────────────────────────────────── */
-      @media print {
-        /* Force all colours and backgrounds to render */
-        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-
-        /* Hide screen-only UI */
-        .no-print, nav, footer { display: none !important; }
-        .print-only { display: block !important; }
-
-        html, body { background: white !important; }
-        body { font-size: 9.5pt; line-height: 1.45; color: #1e293b !important; margin: 0; padding: 0; }
-
-        main { padding-top: 0 !important; }
-
-        /* ── Print header (logo + meta) ── */
-        .print-header {
-          display: flex !important;
-          align-items: center;
-          justify-content: space-between;
-          padding-bottom: 9pt;
-          margin-bottom: 12pt;
-          border-bottom: 2.5pt solid #0284c7;
-        }
-
-        /* ── Hero — compact, left-aligned ── */
-        .hero-section {
-          background: white !important;
-          border: none !important;
-          padding: 0 0 12pt 0 !important;
-          text-align: left !important;
-        }
-        .hero-badge, .hero-source, .score-widget { display: none !important; }
-        .hero-section h1 {
-          font-size: 17pt !important;
-          color: #0c4a6e !important;
-          margin: 0 0 4pt 0 !important;
-          line-height: 1.2 !important;
-        }
-        .hero-desc {
-          font-size: 9pt !important;
-          color: #475569 !important;
-          margin: 0 !important;
-        }
-
-        /* ── Checklist sections ── */
-        .checklist-section {
-          break-inside: avoid;
-          page-break-inside: avoid;
-          margin-bottom: 10pt !important;
-          border: 1pt solid #cbd5e1 !important;
-          border-radius: 5pt !important;
-          overflow: visible !important;
-          box-shadow: none !important;
-        }
-
-        /* Section header — solid colours (reliable across all PDF viewers) */
-        .section-hdr { padding: 7pt 11pt !important; }
-        .section-hdr-plg  { background: #0284c7 !important; }
-        .section-hdr-brand { background: #0891b2 !important; }
-        .section-hdr-int  { background: #334155 !important; }
-        .section-emoji { display: none !important; }
-        .section-label { font-size: 7pt !important; letter-spacing: 0.05em; }
-        .section-hdr h2 { font-size: 11.5pt !important; margin: 2pt 0 1pt 0 !important; }
-        .section-subtitle { font-size: 8pt !important; }
-
-        /* Items — compact */
-        .checklist-item {
-          padding: 7pt 11pt !important;
-          cursor: default !important;
-          break-inside: avoid;
-          page-break-inside: avoid;
-        }
-        .checklist-item:hover { background: white !important; }
-
-        /* Native checkbox — guaranteed to render in any PDF viewer */
-        .audit-checkbox {
-          -webkit-appearance: checkbox !important;
-          appearance: checkbox !important;
-          width: 11pt !important;
-          height: 11pt !important;
-          border: none !important;
-          background: transparent !important;
-          flex-shrink: 0;
-          margin-top: 1pt;
-        }
-
-        .item-text { font-size: 9.5pt !important; font-weight: 600; }
-        .item-note { font-size: 8pt !important; margin-top: 2pt !important; color: #64748b !important; }
-
-        /* Question number badge */
-        .q-num {
-          display: inline-flex !important;
-          align-items: center;
-          justify-content: center;
-          width: 14pt;
-          height: 14pt;
-          border-radius: 50%;
-          background: #e0f2fe !important;
-          color: #0369a1 !important;
-          font-size: 7pt !important;
-          font-weight: 700;
-          flex-shrink: 0;
-          margin-top: 1pt;
-        }
-
-        /* ── Print score summary ── */
-        .print-score {
-          display: block !important;
-          break-inside: avoid;
-          margin-top: 10pt;
-          padding: 10pt 14pt;
-          border: 1.5pt solid #0284c7;
-          border-radius: 5pt;
-          background: #f0f9ff !important;
-        }
-        .print-score-title {
-          font-size: 11pt;
-          font-weight: 700;
-          color: #0c4a6e;
-          margin-bottom: 4pt;
-        }
-        .print-score-key {
-          font-size: 8.5pt;
-          color: #475569;
-          margin-bottom: 3pt;
-        }
-        .print-score-url {
-          font-size: 7.5pt;
-          color: #94a3b8;
-          margin-top: 4pt;
-        }
-
-        /* ── Print footer ── */
-        .print-footer {
-          display: block !important;
-          margin-top: 12pt;
-          padding-top: 7pt;
-          border-top: 0.75pt solid #e2e8f0;
-          font-size: 7.5pt;
-          color: #94a3b8;
-          display: flex !important;
-          justify-content: space-between;
-        }
-      }
-    </style>
-  </head>
-
-  <body class="bg-slate-50 text-slate-800 font-sans antialiased">
-
-    <!-- ── Navigation ───────────────────────────────────────────── -->
-    <nav class="no-print fixed w-full top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 shadow-sm">
-      <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="/" class="flex items-center hover:opacity-80 transition-opacity">
-          <img src="/logo.png" alt="Startup Yeti" class="h-10 w-auto object-contain" />
-        </a>
-        <div class="flex items-center gap-3">
-          <a
-            href="/startup/why-your-plg-strategy-will-stall-and-how-brand-led-growth-fixes-it"
-            class="text-sm font-semibold text-slate-600 hover:text-yeti-600 transition-colors"
-          >
-            ← Back to article
-          </a>
-          <button
-            onclick="window.print()"
-            class="no-print flex items-center gap-2 px-4 py-2 rounded-lg bg-yeti-600 text-white text-sm font-semibold hover:bg-yeti-700 transition-colors shadow-sm"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Save as PDF
-          </button>
+  <section class="cat-hero hero-section">
+    <div class="wrap">
+      <nav class="crumbs no-print" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/resources">Resources</a><span aria-hidden="true">/</span><span aria-current="page">PLG + Brand Audit</span></nav>
+      <div class="audit-hero">
+        <div class="cat-copy">
+          <span class="label o hero-badge">Free Resource · Startup Yeti</span>
+          <h1>PLG + Brand <em>Audit</em></h1>
+          <p class="lead hero-desc">10 questions that reveal exactly where your product-led growth is stalling — and whether brand-led growth is the missing layer.</p>
+          <p class="muted hero-source">
+            Based on our deep-dive: <a href="/startup/why-your-plg-strategy-will-stall-and-how-brand-led-growth-fixes-it">Why Your PLG Strategy Will Stall</a>
+          </p>
+          <div class="no-print" style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-dark" onclick="window.print()">Save as PDF</button>
+            <a class="btn btn-line" href="/startup/why-your-plg-strategy-will-stall-and-how-brand-led-growth-fixes-it">Back to article</a>
+          </div>
         </div>
-      </div>
-    </nav>
-
-    <!-- Print-only header (hidden on screen, shown in PDF) -->
-    <div class="print-header print-only" style="display:none">
-      <img src="/logo.png" alt="Startup Yeti" style="height:30pt; object-fit:contain" />
-      <div style="text-align:right; font-size:8pt; color:#64748b; line-height:1.6">
-        <div style="font-weight:700; color:#0c4a6e">PLG + Brand Audit Checklist</div>
-        <div>startupyeti.com/resources/plg-brand-audit-checklist</div>
-        <div id="print-date"></div>
+        <!-- Live score (screen only) -->
+        <div class="score-widget no-print">
+          <div class="sw-top"><span class="label">Your Score</span><span id="score-label" class="sw-num">0 / 10</span></div>
+          <div class="sw-track"><div id="score-bar" class="sw-bar"></div></div>
+          <p id="score-message" class="sw-msg">Check each statement that's true for your company →</p>
+        </div>
       </div>
     </div>
+  </section>
 
-    <main class="pt-16 print-page">
-
-      <!-- ── Hero ─────────────────────────────────────────────── -->
-      <section class="hero-section bg-gradient-to-b from-white to-slate-50 py-16 px-6 border-b border-slate-200">
-        <div class="max-w-3xl mx-auto text-center">
-          <span class="hero-badge inline-flex items-center px-3 py-1 rounded-full bg-yeti-100 text-yeti-700 text-xs font-bold uppercase tracking-widest mb-6">
-            Free Resource · Startup Yeti
-          </span>
-          <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-5 leading-tight font-serif">
-            PLG + Brand Audit
-          </h1>
-          <p class="hero-desc text-xl text-slate-600 mb-4 leading-relaxed max-w-2xl mx-auto">
-            10 questions that reveal exactly where your product-led growth is stalling — and whether brand-led growth is the missing layer.
-          </p>
-          <p class="hero-source text-sm text-slate-500 mb-8">
-            Based on our deep-dive: <a href="/startup/why-your-plg-strategy-will-stall-and-how-brand-led-growth-fixes-it" class="text-yeti-600 font-semibold hover:underline">Why Your PLG Strategy Will Stall</a>
-          </p>
-
-          <!-- Live score bar (screen only) -->
-          <div class="score-widget no-print max-w-sm mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-sm font-semibold text-slate-600">Your Score</span>
-              <span id="score-label" class="text-sm font-bold text-slate-900">0 / 10</span>
+  <section class="section audit-body">
+    <div class="wrap audit-wrap">
+      {(() => {
+        let qNum = 0;
+        return sections.map((section) => (
+          <div class={`checklist-section cs-${section.id}`}>
+            <div class={`section-hdr section-hdr-${section.id === 'integration' ? 'int' : section.id}`}>
+              <span class="section-label">{section.label}</span>
+              <h2>{section.title}</h2>
+              <p class="section-subtitle">{section.subtitle}</p>
             </div>
-            <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
-              <div id="score-bar" class="h-full bg-gradient-to-r from-yeti-500 to-yeti-600 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <p id="score-message" class="text-xs text-slate-500 mt-3 text-left">Check each statement that's true for your company →</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ── Checklist sections ────────────────────────────────── -->
-      <section class="py-12 px-6">
-        <div class="max-w-3xl mx-auto space-y-10">
-
-          {(() => {
-            let qNum = 0;
-            return sections.map((section) => (
-              <div class="checklist-section bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-
-                <!-- Section header — extra classes for print colour targeting -->
-                <div class={`section-hdr section-hdr-${section.id === 'integration' ? 'int' : section.id} bg-gradient-to-r ${section.accent} px-6 py-5`}>
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <span class="section-label text-xs font-bold text-white/70 uppercase tracking-widest">{section.label}</span>
-                      <h2 class="text-xl font-extrabold text-white mt-1 font-serif">{section.title}</h2>
-                      <p class="section-subtitle text-sm text-white/80 mt-0.5">{section.subtitle}</p>
-                    </div>
-                    <div class="section-emoji text-3xl opacity-80">
-                      {section.id === 'plg' && '🔬'}
-                      {section.id === 'brand' && '🎯'}
-                      {section.id === 'integration' && '🔗'}
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Items -->
-                <div class="divide-y divide-slate-100">
-                  {section.items.map((item) => {
-                    qNum++;
-                    const currentQ = qNum;
-                    return (
-                      <label
-                        for={item.id}
-                        class="checklist-item flex items-start gap-4 p-5 cursor-pointer hover:bg-slate-50 transition-colors group"
-                        data-item-id={item.id}
-                      >
-                        <input
-                          type="checkbox"
-                          id={item.id}
-                          class="audit-checkbox mt-0.5"
-                          data-item={item.id}
-                        />
-                        <!-- Q-number: hidden on screen, shown in print -->
-                        <span class="q-num print-only" style="display:none">Q{currentQ}</span>
-                        <div class="flex-1 min-w-0">
-                          <p class="item-text font-semibold text-slate-800 leading-snug transition-all">
-                            {item.text}
-                          </p>
-                          <p class="item-note text-sm text-slate-500 mt-1.5 leading-relaxed">
-                            {item.note}
-                          </p>
-                        </div>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            ));
-          })()}
-
-        </div>
-      </section>
-
-      <!-- ── Result card ────────────────────────────────────────── -->
-      <section class="py-8 px-6 pb-20 no-print">
-        <div class="max-w-3xl mx-auto">
-          <div id="result-card" class="rounded-2xl border-2 border-slate-200 bg-white p-8 text-center transition-all duration-500">
-            <div id="result-emoji" class="text-5xl mb-4">📋</div>
-            <h3 id="result-title" class="text-2xl font-bold text-slate-900 mb-3 font-serif">Complete the audit above</h3>
-            <p id="result-body" class="text-slate-600 max-w-lg mx-auto leading-relaxed">
-              Check each statement that's true for your company. Your results and recommended next steps will appear here.
-            </p>
-            <div id="result-cta" class="mt-6 hidden">
-              <a
-                href="/startup/why-your-plg-strategy-will-stall-and-how-brand-led-growth-fixes-it"
-                class="inline-flex items-center px-6 py-3 rounded-xl bg-yeti-600 text-white font-bold hover:bg-yeti-700 transition-colors shadow-sm"
-              >
-                Read the full PLG + Brand playbook
-                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </a>
+            <div class="items">
+              {section.items.map((item) => {
+                qNum++;
+                const currentQ = qNum;
+                return (
+                  <label for={item.id} class="checklist-item" data-item-id={item.id}>
+                    <input type="checkbox" id={item.id} class="audit-checkbox" data-item={item.id} />
+                    <!-- Q-number: hidden on screen, shown in print -->
+                    <span class="q-num print-only">Q{currentQ}</span>
+                    <span class="item-copy">
+                      <span class="item-text">{item.text}</span>
+                      <span class="item-note">{item.note}</span>
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           </div>
+        ));
+      })()}
+
+      <!-- Result card -->
+      <div id="result-card" class="result-card no-print" data-state="empty">
+        <span class="label o">Your result</span>
+        <h3 id="result-title">Complete the audit above</h3>
+        <p id="result-body">Check each statement that's true for your company. Your results and recommended next steps will appear here.</p>
+        <div id="result-cta" hidden>
+          <a class="btn btn-dark" href="/startup/why-your-plg-strategy-will-stall-and-how-brand-led-growth-fixes-it">Read the full PLG + Brand playbook <span class="arrow" aria-hidden="true">→</span></a>
         </div>
-      </section>
+      </div>
 
       <!-- Print-only score summary -->
-      <div class="print-score print-only" style="display:none">
+      <div class="print-score print-only">
         <div class="print-score-title">
-          Your Score: <span id="print-score">—</span> / 10
+          Your Score: <span id="print-score">0</span> / 10
           <span id="print-score-badge" style="margin-left:8pt; font-size:9pt; font-weight:400"></span>
         </div>
         <div class="print-score-key">
-          ✅ 8–10 &nbsp;Strong foundation — ready to compound &nbsp;·&nbsp;
-          ⚠️ 5–7 &nbsp;Warning signs — tighten the integration &nbsp;·&nbsp;
-          🚨 0–4 &nbsp;Critical gaps — PLG ceiling is brand-related
+          8 to 10 &nbsp;Strong foundation, ready to compound &nbsp;·&nbsp;
+          5 to 7 &nbsp;Warning signs, tighten the integration &nbsp;·&nbsp;
+          0 to 4 &nbsp;Critical gaps, PLG ceiling is brand-related
         </div>
         <div class="print-score-url">
           Full playbook: startupyeti.com/startup/why-your-plg-strategy-will-stall-and-how-brand-led-growth-fixes-it
@@ -522,186 +216,216 @@ const allItems = sections.flatMap(s => s.items);
       </div>
 
       <!-- Print footer -->
-      <div class="print-footer print-only" style="display:none">
+      <div class="print-footer print-only">
         <span>© {new Date().getFullYear()} Startup Yeti · startupyeti.com</span>
-        <span>Free resource — share freely</span>
+        <span>Free resource, share freely</span>
       </div>
+    </div>
+  </section>
+</BaseLayout>
 
-    </main>
+<style is:global>
+  .print-only{display:none}
+  .audit-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(2rem,5vw,4rem);align-items:center;margin-top:2rem}
+  @media (max-width:820px){.audit-hero{grid-template-columns:1fr}}
+  .score-widget{border-radius:24px;background:var(--navy);color:var(--on-navy);padding:1.6rem;display:grid;gap:.8rem;position:relative;overflow:hidden}
+  .score-widget::before{content:"";position:absolute;inset:0;background:var(--pat-stripes);pointer-events:none}
+  .score-widget > *{position:relative}
+  .score-widget .label{color:var(--orange)}
+  .sw-top{display:flex;justify-content:space-between;align-items:baseline}
+  .sw-num{font:700 1.6rem/1 var(--font-display);color:#fff;font-variant-numeric:tabular-nums}
+  .sw-track{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .sw-bar{height:100%;width:0;border-radius:99px;background:var(--orange);transition:width .4s ease,background .3s}
+  .sw-msg{font-size:.9rem;color:var(--on-navy-muted)}
+  .audit-body{padding-top:clamp(2.5rem,5vw,4rem)}
+  .audit-wrap{max-width:820px;display:grid;gap:2.5rem}
+  .checklist-section{border-top:3px solid var(--sky)}
+  .cs-brand{border-top-color:var(--cyan)}
+  .cs-integration{border-top-color:var(--orange)}
+  .section-hdr{display:grid;gap:.3rem;padding:1.25rem 0 1rem}
+  .section-label{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-ink)}
+  .section-hdr h2{font-size:1.5rem}
+  .section-subtitle{color:var(--muted)}
+  .items{display:grid;border-top:1px solid var(--line)}
+  .checklist-item{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;padding:1.1rem .5rem;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+  .checklist-item:hover{background:var(--snow)}
+  .item-copy{display:grid;gap:.35rem}
+  .item-text{font-weight:600;color:var(--ink);line-height:1.45}
+  .item-note{font-size:.92rem;color:var(--muted);line-height:1.55}
+  .audit-checkbox{appearance:none;-webkit-appearance:none;width:1.375rem;height:1.375rem;margin-top:.1rem;border:2px solid var(--line-strong);border-radius:.375rem;cursor:pointer;position:relative;background:#fff;flex-shrink:0;transition:all .2s}
+  .audit-checkbox:checked{background:var(--sky);border-color:var(--sky)}
+  .audit-checkbox:checked::after{content:'';position:absolute;left:4px;top:1px;width:10px;height:6px;border:2.5px solid #fff;border-top:none;border-right:none;transform:rotate(-45deg)}
+  .audit-checkbox:hover:not(:checked){border-color:var(--sky);background:var(--snow)}
+  .checklist-item.checked .item-text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+  .checklist-item.checked{background:#F8FAFC}
+  .result-card{border-radius:24px;padding:clamp(1.5rem,4vw,2.25rem);display:grid;gap:.75rem;background:var(--snow);border:1.5px solid var(--line)}
+  .result-card h3{font:700 1.4rem/1.3 var(--font-display)}
+  .result-card[data-state="strong"]{background:var(--good-soft);border-color:#86EFAC}
+  .result-card[data-state="warning"]{background:var(--orange-soft);border-color:var(--orange-line)}
+  .result-card[data-state="critical"]{background:#FEE2E2;border-color:#FCA5A5}
 
-    <!-- ── Footer ────────────────────────────────────────────────── -->
-    <footer class="no-print bg-slate-900 text-white py-10">
-      <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <img src="/footer logo.png" class="h-10 w-auto" alt="Startup Yeti" />
-        <p class="text-slate-400 text-sm text-center">
-          More free resources and playbooks at
-          <a href="/" class="text-yeti-400 hover:text-yeti-300 font-semibold transition-colors">startupyeti.com</a>
-        </p>
-        <p class="text-slate-500 text-sm">&copy; {new Date().getFullYear()} Startup Yeti</p>
-      </div>
-    </footer>
+  @page{size:A4;margin:1.5cm 1.8cm}
+  @media print{
+    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    .no-print,.site-header,.site-footer,.skip{display:none!important}
+    .print-only{display:block!important}
+    html,body{background:#fff!important}
+    body{font-size:9.5pt;line-height:1.45;color:#1e293b!important;margin:0;padding:0}
+    .site-footer::before{display:none}
+    .print-header{display:flex!important;align-items:center;justify-content:space-between;padding-bottom:9pt;margin-bottom:12pt;border-bottom:2.5pt solid #0284c7}
+    .hero-section{border:none!important;padding:0 0 12pt!important}
+    .hero-section .wrap,.audit-body .wrap{padding:0!important;max-width:none}
+    .audit-hero{display:block;margin:0}
+    .hero-badge,.hero-source{display:none!important}
+    .hero-section h1{font-size:17pt!important;color:#0c4a6e!important;margin:0 0 4pt!important;line-height:1.2!important}
+    .hero-desc{font-size:9pt!important;color:#475569!important;margin:0!important}
+    .audit-body{padding:0!important}
+    .audit-wrap{gap:10pt}
+    .checklist-section{break-inside:avoid;page-break-inside:avoid;border:1pt solid #cbd5e1!important;border-radius:5pt}
+    .section-hdr{padding:7pt 11pt!important;color:#fff}
+    .section-hdr *{color:#fff!important}
+    .section-hdr-plg{background:#0284c7!important}
+    .section-hdr-brand{background:#0891b2!important}
+    .section-hdr-int{background:#334155!important}
+    .section-label{font-size:7pt!important}
+    .section-hdr h2{font-size:11.5pt!important;margin:2pt 0 1pt!important}
+    .section-subtitle{font-size:8pt!important}
+    .checklist-item{grid-template-columns:auto auto 1fr;padding:7pt 11pt!important;cursor:default!important;break-inside:avoid;page-break-inside:avoid}
+    .checklist-item:hover{background:#fff!important}
+    .audit-checkbox{-webkit-appearance:checkbox!important;appearance:checkbox!important;width:11pt!important;height:11pt!important;border:none!important;background:transparent!important;margin-top:1pt}
+    .audit-checkbox:checked::after{display:none}
+    .item-text{font-size:9.5pt!important}
+    .item-note{font-size:8pt!important;margin-top:2pt!important;color:#64748b!important}
+    .q-num{display:inline-flex!important;align-items:center;justify-content:center;width:14pt;height:14pt;border-radius:50%;background:#e0f2fe!important;color:#0369a1!important;font-size:7pt!important;font-weight:700;margin-top:1pt}
+    .print-score{display:block!important;break-inside:avoid;margin-top:10pt;padding:10pt 14pt;border:1.5pt solid #0284c7;border-radius:5pt;background:#f0f9ff!important}
+    .print-score-title{font-size:11pt;font-weight:700;color:#0c4a6e;margin-bottom:4pt}
+    .print-score-key{font-size:8.5pt;color:#475569;margin-bottom:3pt}
+    .print-score-url{font-size:7.5pt;color:#94a3b8;margin-top:4pt}
+    .print-footer{display:flex!important;justify-content:space-between;margin-top:12pt;padding-top:7pt;border-top:.75pt solid #e2e8f0;font-size:7.5pt;color:#94a3b8}
+  }
+</style>
 
-    <script is:inline>
-      (function () {
-        var STORAGE_KEY = 'plg-audit-checklist';
-        var TOTAL = 10;
+<script is:inline>
+  (function () {
+    var STORAGE_KEY = 'plg-audit-checklist';
+    var TOTAL = 10;
 
-        var scoreBar       = document.getElementById('score-bar');
-        var scoreLabel     = document.getElementById('score-label');
-        var scoreMsg       = document.getElementById('score-message');
-        var resultCard     = document.getElementById('result-card');
-        var resultEmoji    = document.getElementById('result-emoji');
-        var resultTitle    = document.getElementById('result-title');
-        var resultBody     = document.getElementById('result-body');
-        var resultCta      = document.getElementById('result-cta');
-        var printScore     = document.getElementById('print-score');
-        var printBadge     = document.getElementById('print-score-badge');
-        var printDate      = document.getElementById('print-date');
+    var scoreBar    = document.getElementById('score-bar');
+    var scoreLabel  = document.getElementById('score-label');
+    var scoreMsg    = document.getElementById('score-message');
+    var resultCard  = document.getElementById('result-card');
+    var resultTitle = document.getElementById('result-title');
+    var resultBody  = document.getElementById('result-body');
+    var resultCta   = document.getElementById('result-cta');
+    var printScore  = document.getElementById('print-score');
+    var printBadge  = document.getElementById('print-score-badge');
+    var printDate   = document.getElementById('print-date');
 
-        // Set generated date in print header
-        if (printDate) {
-          printDate.textContent = 'Generated ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-        }
+    // Set generated date in print header
+    if (printDate) {
+      printDate.textContent = 'Generated ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
 
-        // Results config
-        var results = [
-          {
-            min: 8,
-            emoji: '🚀',
-            title: 'Strong Foundation — Ready to Compound',
-            body: 'Your PLG health and brand readiness are solid. The opportunity now is compounding: use brand to lower CAC while product virality drives activation. Focus on shared KPIs and shortening your feedback loop.',
-            cardClass: 'border-yeti-300 bg-yeti-50',
-            barColor: 'from-yeti-500 to-yeti-600',
-            showCta: true,
-          },
-          {
-            min: 5,
-            emoji: '⚠️',
-            title: 'Warning Signs — Time to Tighten the Integration',
-            body: 'You have real strengths but identifiable gaps. Look at the unchecked items — they\'re likely where you\'re leaving growth on the table. Brand-PLG integration is probably missing in 1–2 specific areas.',
-            cardClass: 'border-amber-300 bg-amber-50',
-            barColor: 'from-amber-400 to-amber-500',
-            showCta: true,
-          },
-          {
-            min: 0,
-            emoji: '🚨',
-            title: 'Critical Gaps — Your PLG Ceiling Is Likely Brand-Related',
-            body: 'Multiple foundational issues are present. The good news: these are solvable, and fixing them compounds. Start with one unchecked item per section — don\'t try to fix everything at once.',
-            cardClass: 'border-red-300 bg-red-50',
-            barColor: 'from-red-400 to-red-500',
-            showCta: true,
-          },
-        ];
+    // Results config (copy unchanged)
+    var results = [
+      {
+        min: 8,
+        state: 'strong',
+        title: 'Strong Foundation — Ready to Compound',
+        body: 'Your PLG health and brand readiness are solid. The opportunity now is compounding: use brand to lower CAC while product virality drives activation. Focus on shared KPIs and shortening your feedback loop.',
+        bar: '#15803D',
+      },
+      {
+        min: 5,
+        state: 'warning',
+        title: 'Warning Signs — Time to Tighten the Integration',
+        body: 'You have real strengths but identifiable gaps. Look at the unchecked items — they\'re likely where you\'re leaving growth on the table. Brand-PLG integration is probably missing in 1–2 specific areas.',
+        bar: '#F97316',
+      },
+      {
+        min: 0,
+        state: 'critical',
+        title: 'Critical Gaps — Your PLG Ceiling Is Likely Brand-Related',
+        body: 'Multiple foundational issues are present. The good news: these are solvable, and fixing them compounds. Start with one unchecked item per section — don\'t try to fix everything at once.',
+        bar: '#EF4444',
+      },
+    ];
 
-        function getScore() {
-          return document.querySelectorAll('.audit-checkbox:checked').length;
-        }
+    function getScore() {
+      return document.querySelectorAll('.audit-checkbox:checked').length;
+    }
 
-        function updateUI() {
-          var score = getScore();
-          var pct = (score / TOTAL) * 100;
+    function updateUI() {
+      var score = getScore();
+      scoreBar.style.width = (score / TOTAL) * 100 + '%';
+      scoreLabel.textContent = score + ' / ' + TOTAL;
+      scoreMsg.textContent = score === 0
+        ? 'Check each statement that\'s true for your company →'
+        : score + ' of 10 items checked';
 
-          // Score bar
-          scoreBar.style.width = pct + '%';
-          scoreLabel.textContent = score + ' / ' + TOTAL;
+      if (printScore) printScore.textContent = score;
+      if (printBadge) {
+        printBadge.textContent = score >= 8 ? 'Strong foundation'
+          : score >= 5 ? 'Warning signs'
+          : 'Critical gaps';
+      }
 
-          // Update bar colour dynamically
-          if (score >= 8) {
-            scoreBar.className = scoreBar.className.replace(/from-\S+ to-\S+/, 'from-yeti-500 to-yeti-600');
-          } else if (score >= 5) {
-            scoreBar.className = scoreBar.className.replace(/from-\S+ to-\S+/, 'from-amber-400 to-amber-500');
-          } else {
-            scoreBar.className = scoreBar.className.replace(/from-\S+ to-\S+/, 'from-red-400 to-red-500');
-          }
+      if (score === 0) {
+        resultCard.dataset.state = 'empty';
+        resultTitle.textContent = 'Complete the audit above';
+        resultBody.textContent = 'Check each statement that\'s true for your company. Your results and recommended next steps will appear here.';
+        resultCta.hidden = true;
+        return;
+      }
 
-          // Score bar gradient (re-apply properly)
-          scoreBar.style.background = score >= 8
-            ? 'linear-gradient(to right, #0ea5e9, #0284c7)'
-            : score >= 5
-              ? 'linear-gradient(to right, #fbbf24, #f59e0b)'
-              : 'linear-gradient(to right, #f87171, #ef4444)';
+      var r = results.find(function (x) { return score >= x.min; });
+      scoreBar.style.background = r.bar;
+      resultCard.dataset.state = r.state;
+      resultTitle.textContent = r.title;
+      resultBody.textContent = r.body;
+      resultCta.hidden = false;
+    }
 
-          scoreMsg.textContent = score === 0
-            ? 'Check each statement that\'s true for your company →'
-            : score + ' of 10 items checked';
+    function updateItemStyle(checkbox) {
+      var label = checkbox.closest('label');
+      if (!label) return;
+      label.classList.toggle('checked', checkbox.checked);
+    }
 
-          // Print score + badge
-          if (printScore) printScore.textContent = score;
-          if (printBadge) {
-            printBadge.textContent = score >= 8 ? '✅ Strong foundation'
-              : score >= 5 ? '⚠️ Warning signs'
-              : '🚨 Critical gaps';
-          }
+    function saveState() {
+      var state = {};
+      document.querySelectorAll('.audit-checkbox').forEach(function (cb) {
+        state[cb.id] = cb.checked;
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
 
-          // Result card
-          if (score === 0) {
-            resultCard.className = 'rounded-2xl border-2 border-slate-200 bg-white p-8 text-center transition-all duration-500';
-            resultEmoji.textContent = '📋';
-            resultTitle.textContent = 'Complete the audit above';
-            resultBody.textContent = 'Check each statement that\'s true for your company. Your results and recommended next steps will appear here.';
-            resultCta.classList.add('hidden');
-            return;
-          }
-
-          var r = results.find(function (x) { return score >= x.min; });
-          resultCard.className = 'rounded-2xl border-2 ' + r.cardClass + ' p-8 text-center transition-all duration-500';
-          resultEmoji.textContent = r.emoji;
-          resultTitle.textContent = r.title;
-          resultBody.textContent = r.body;
-          if (r.showCta) resultCta.classList.remove('hidden');
-        }
-
-        function updateItemStyle(checkbox) {
-          var label = document.querySelector('[for="' + checkbox.id + '"]') ||
-                      checkbox.closest('label');
-          if (!label) return;
-          if (checkbox.checked) {
-            label.classList.add('checked');
-          } else {
-            label.classList.remove('checked');
-          }
-        }
-
-        function saveState() {
-          var state = {};
-          document.querySelectorAll('.audit-checkbox').forEach(function (cb) {
-            state[cb.id] = cb.checked;
-          });
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-        }
-
-        function loadState() {
-          try {
-            var raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return;
-            var state = JSON.parse(raw);
-            document.querySelectorAll('.audit-checkbox').forEach(function (cb) {
-              if (state[cb.id]) {
-                cb.checked = true;
-                updateItemStyle(cb);
-              }
-            });
-          } catch (e) {}
-        }
-
-        // Event listeners
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        var state = JSON.parse(raw);
         document.querySelectorAll('.audit-checkbox').forEach(function (cb) {
-          cb.addEventListener('change', function () {
+          if (state[cb.id]) {
+            cb.checked = true;
             updateItemStyle(cb);
-            updateUI();
-            saveState();
-          });
+          }
         });
+      } catch (e) {}
+    }
 
-        // Ensure score is always fresh when print dialog opens
-        window.addEventListener('beforeprint', function () { updateUI(); });
-
-        // Init
-        loadState();
+    document.querySelectorAll('.audit-checkbox').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        updateItemStyle(cb);
         updateUI();
-      })();
-    </script>
+        saveState();
+      });
+    });
 
-  </body>
-</html>
+    // Ensure score is always fresh when print dialog opens
+    window.addEventListener('beforeprint', function () { updateUI(); });
+
+    loadState();
+    updateUI();
+  })();
+</script>

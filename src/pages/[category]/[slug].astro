@@ -4,6 +4,14 @@
 import { DEPRECATED_CATEGORY_REMAP } from "../../lib/wordpress";
 import { isNoIndex, isRedirected } from "../../data/noindex.js";
 import { extractFaq } from "../../lib/faq";
+import '../../styles/post.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Avatar from '../../components/Avatar.astro';
+import TopicIcon from '../../components/TopicIcon.astro';
+import GuideRows from '../../components/GuideRows.astro';
+import Signup from '../../components/Signup.astro';
+import { getTopic, memberForWpName } from '../../data/site';
+import { plainText, longDate } from '../../lib/posts';
 
 // 1. Get all paths with ALL data pre-fetched — eliminates per-post API calls
 export async function getStaticPaths() {
@@ -226,39 +234,45 @@ const showUpdated = modifiedDate.slice(0, 10) > publishedDate.slice(0, 10);
 // FAQPage JSON-LD mirrors the FAQ already visible in the post (needs at least two Q&A pairs).
 // A few older posts carry their own FAQPage script in the WP content; skip those to avoid a duplicate.
 const faq = /"@type"\s*:\s*"FAQPage"/.test(post.content) ? [] : extractFaq(post.content);
+
+// ── Summit design: display-only derivations (the SEO data above is unchanged) ──
+// "On this page" comes from the H2s in the WordPress content. The ids are added to a display copy
+// of the content only; extractFaq and the FAQPage duplicate test above run on the original.
+const toc = [];
+const usedIds = new Set();
+let displayContent = post.content.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi, (match, attrs = '', inner) => {
+  const text = plainText(inner);
+  if (!text) return match;
+  const existing = attrs.match(/\sid="([^"]+)"/);
+  let id = existing ? existing[1] : text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';
+  if (!existing) { let n = 2, base = id; while (usedIds.has(id)) id = `${base}-${n++}`; }
+  usedIds.add(id);
+  toc.push({ id, text });
+  return existing ? match : `<h2${attrs} id="${id}">${inner}</h2>`;
+});
+// Wide metric tables scroll sideways on phones instead of breaking the layout.
+displayContent = displayContent.replace(/<table/gi, '<div class="table-wrap"><table').replace(/<\/table>/gi, '</table></div>');
+
+const topic = getTopic(category);
+const member = memberForWpName(post.author.node.name);
+const authorName = member?.fullName ?? post.author.node.name;
+const authorPhoto = member?.photo ?? (post.author.node.avatar?.url || undefined);
+const showCalc = category === 'startup';
+const relatedRows = relatedPosts.map((r) => ({ slug: r.slug, url: `/${r.category}/${r.slug}`, title: r.title, summary: plainText(r.excerpt), date: r.date, categoryName, categorySlug: r.category }));
 ---
-
-<!doctype html>
-<html lang="en" class="scroll-smooth">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
-    <link rel="apple-touch-icon" href="/favicon-192x192.png" />
-    <meta name="google-site-verification" content="fQzWw2KrEV8ca80-tLNylb8Pb7Bq9ksrGHRXpv0qjwM" />
-
-    <!-- Crawl + Discover directives -->
-    <meta name="robots" content={robotsDirective} />
-    <meta name="googlebot" content={robotsDirective} />
-
-    <!-- Primary Meta Tags -->
-    <title>{metaTitle}</title>
-    <meta name="title" content={metaTitle} />
-    <meta name="description" content={metaDescription} />
+<BaseLayout
+  title={metaTitle}
+  description={metaDescription}
+  canonical={pageUrl}
+  robots={robotsDirective}
+  ogType="article"
+  ogImage={ogImage}
+  ogImageWidth="1200"
+  ogImageHeight="630"
+  current={category}
+>
+  <Fragment slot="head">
     <meta name="author" content={post.author.node.name} />
-    <link rel="canonical" href={pageUrl} />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="article" />
-    <meta property="og:url" content={pageUrl} />
-    <meta property="og:title" content={metaTitle} />
-    <meta property="og:description" content={metaDescription} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:site_name" content="Startup Yeti" />
     <meta property="article:published_time" content={publishedDate} />
     <meta property="article:modified_time" content={modifiedDate} />
     <meta property="article:author" content={`${siteUrl}/about`} />
@@ -266,13 +280,6 @@ const faq = /"@type"\s*:\s*"FAQPage"/.test(post.content) ? [] : extractFaq(post.
     {post.tags.nodes.map((tag) => (
       <meta property="article:tag" content={tag.name} />
     ))}
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={pageUrl} />
-    <meta name="twitter:title" content={metaTitle} />
-    <meta name="twitter:description" content={metaDescription} />
-    <meta name="twitter:image" content={ogImage} />
 
     <!-- JSON-LD Schema -->
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -362,384 +369,151 @@ const faq = /"@type"\s*:\s*"FAQPage"/.test(post.content) ? [] : extractFaq(post.
     {post.featuredImage && (
       <link rel="preload" as="image" href={post.featuredImage.node.sourceUrl} />
     )}
+  </Fragment>
 
-    <!-- Google Analytics with Bot Detection -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5Y6SRMMDYG"></script>
-    <script is:inline src="/js/analytics.js"></script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
-
-
-    <style>
-      img[src="/logo.png"] {
-        background: transparent !important;
-        mix-blend-mode: normal;
-      }
-    </style>
-  </head>
-
-  <body class="bg-slate-50 text-slate-700 font-sans antialiased selection:bg-yeti-100 selection:text-yeti-900">
-
-    <!-- Simple Navigation for Blog Posts -->
-    <nav class="fixed w-full top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all duration-500">
-      <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <a href="/" class="flex items-center hover:opacity-80 transition-all duration-300 hover:scale-105">
-          <img src="/logo.png" alt="Startup Yeti" class="h-12 w-auto object-contain" />
-        </a>
-
-        <div class="flex items-center gap-4">
-          <a href="/blog" class="text-sm font-semibold text-slate-600 hover:text-yeti-600 transition-colors">
-            ← All Articles
-          </a>
-          <a href="/" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-yeti-600 to-yeti-700 text-white font-bold text-sm hover:from-yeti-700 hover:to-yeti-800 shadow-lg transition-all">
-            Home
-          </a>
-        </div>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <section class="post-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href={`/${category}`}>{categoryName}</a></nav>
+      <div class="shapes" aria-hidden="true">
+        {topic?.art ? <img src={topic.art} alt="" width="720" height="720" loading="lazy" /> : <TopicIcon name={topic?.icon ?? 'bulb'} />}
       </div>
-    </nav>
-
-    <!-- Reading Progress Bar -->
-    <div id="reading-progress" class="fixed top-20 left-0 h-1 bg-gradient-to-r from-yeti-600 to-cyan-500 transition-all duration-150 z-50" style="width: 0%"></div>
-
-    <main class="pt-20">
-
-      <!-- Hero Section -->
-      <section class="relative py-20 px-6 bg-gradient-to-b from-white to-slate-50">
-        <div class="max-w-4xl mx-auto">
-
-          <!-- Category Badge -->
-          {post.categories.nodes.length > 0 && (
-            <div class="mb-8">
-              <span class="inline-flex items-center px-4 py-2 rounded-full glass border-yeti-300 text-yeti-700 text-xs font-bold uppercase tracking-widest">
-                {post.categories.nodes[0].name}
-              </span>
-            </div>
-          )}
-
-          <!-- Title -->
-          <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 mb-6 leading-[1.1] tracking-tight font-serif">
-            {post.title}
-          </h1>
-
-          <!-- Meta Info -->
-          <div class="flex flex-wrap items-center gap-6 text-slate-600 mb-8 pb-6 border-b border-slate-200">
-            <div class="flex items-center gap-3">
-              {post.author.node.avatar?.url && (
-                <img src={post.author.node.avatar.url} alt={post.author.node.name} width="96" height="96" class="w-12 h-12 rounded-full object-cover" />
-              )}
-              <div>
-                <p class="font-bold text-slate-900">{post.author.node.name}</p>
-                <time datetime={post.date} class="text-sm text-slate-500">{new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
-                {showUpdated && (<span class="text-sm text-slate-500"> · Updated <time datetime={post.modified}>{new Date(post.modified).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time></span>)}
-              </div>
-            </div>
-            <div class="flex items-center gap-2 text-sm font-semibold">
-              <svg class="w-5 h-5 text-yeti-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-              <span>{readingTime} min read</span>
-            </div>
-          </div>
-
-          <!-- Featured Image — eager + high priority: this is the LCP element -->
-          {post.featuredImage && (
+      <div class="post-head-inner">
+        <a class="chip" href={`/${category}`}>{categoryName}</a>
+        <h1>{post.title}</h1>
+        <div class="byline">
+          <Avatar src={authorPhoto} name={authorName} size={44} />
+          <div class="who"><b>{authorName}</b></div>
+          <span class="when">
+            <time datetime={post.date}>{longDate(post.date)}</time>{showUpdated && (<> · Updated <time datetime={post.modified}>{longDate(post.modified)}</time></>)} · {readingTime} min read
+          </span>
+        </div>
+        <!-- Featured Image: eager + high priority, this is the LCP element -->
+        {post.featuredImage && (
+          <figure class="post-figure">
             <img
               src={post.featuredImage.node.sourceUrl}
               alt={post.featuredImage.node.altText || post.title}
-              class="w-full h-auto max-h-[500px] object-cover rounded-3xl shadow-2xl mb-6"
               loading="eager"
               fetchpriority="high"
               width="1200"
               height="630"
             />
-          )}
-        </div>
-      </section>
-
-      <!-- Article Content -->
-      <section class="pt-6 pb-12 px-6">
-        <article
-          class="prose prose-lg prose-slate max-w-4xl mx-auto
-                 prose-headings:font-serif prose-headings:font-bold prose-headings:text-slate-900
-                 prose-h2:text-4xl prose-h2:mt-12 prose-h2:mb-6
-                 prose-h3:text-2xl prose-h3:mt-8 prose-h3:mb-4
-                 prose-p:text-slate-600 prose-p:leading-relaxed prose-p:mb-6
-                 prose-a:text-yeti-600 prose-a:font-semibold prose-a:no-underline hover:prose-a:text-yeti-700 hover:prose-a:underline
-                 prose-strong:text-slate-900 prose-strong:font-bold
-                 prose-ul:my-6 prose-li:text-slate-600
-                 prose-blockquote:border-l-4 prose-blockquote:border-yeti-500 prose-blockquote:bg-yeti-50/50 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-r-xl prose-blockquote:not-italic
-                 prose-code:text-yeti-700 prose-code:bg-yeti-50 prose-code:px-2 prose-code:py-1 prose-code:rounded prose-code:font-mono prose-code:text-sm
-                 prose-img:rounded-2xl prose-img:shadow-xl"
-          set:html={post.content}
-        />
-      </section>
-
-      <!-- Resource CTA — injected via template, appears on all posts -->
-      <section class="px-6 pb-2">
-        <div class="max-w-4xl mx-auto">
-          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-yeti-600 to-yeti-700 p-7 shadow-xl">
-            <!-- Subtle grid pattern overlay -->
-            <div class="absolute inset-0 opacity-10" style="background-image:url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E\")"></div>
-            <div class="relative flex flex-col sm:flex-row items-start sm:items-center gap-6">
-              <div class="text-5xl leading-none select-none">📋</div>
-              <div class="flex-1 min-w-0">
-                <p class="text-yeti-200 text-xs font-bold uppercase tracking-widest mb-1">Free Resource · Startup Yeti</p>
-                <h3 class="text-xl font-bold text-white mb-2 font-serif leading-snug">
-                  Is Your PLG Funnel Leaking?
-                </h3>
-                <p class="text-yeti-100 text-sm leading-relaxed">
-                  Take our free 10-question self-audit to find exactly where your product-led growth is stalling — and whether brand-led growth is the fix.
-                </p>
-              </div>
-              <a
-                href="/resources/plg-brand-audit-checklist"
-                class="flex-shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-yeti-700 font-bold text-sm hover:bg-yeti-50 transition-all shadow-sm whitespace-nowrap"
-              >
-                Take the Free Audit
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Tags Section -->
-      {post.tags.nodes.length > 0 && (
-        <section class="py-12 px-6 bg-slate-50 border-t border-slate-200">
-          <div class="max-w-4xl mx-auto">
-            <h3 class="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4">Tags</h3>
-            <div class="flex flex-wrap gap-3">
-              {post.tags.nodes.map((tag) => (
-                <span class="px-4 py-2 bg-white rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:border-yeti-400 hover:text-yeti-700 transition-all cursor-pointer">
-                  {tag.name}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <!-- Related Posts Section (for internal linking / SEO) -->
-      {relatedPosts.length > 0 && (
-        <section class="py-16 px-6 bg-white border-t border-slate-200">
-          <div class="max-w-6xl mx-auto">
-            <div class="text-center mb-12">
-              <h2 class="text-3xl md:text-4xl font-bold text-slate-900 font-serif mb-4">Related Articles</h2>
-              <p class="text-slate-600">Continue exploring more insights in {categoryName}</p>
-            </div>
-            <div class="grid md:grid-cols-3 gap-8">
-              {relatedPosts.map((related) => (
-                <a href={`/${related.category}/${related.slug}`} class="group block bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:border-yeti-300 transition-all duration-300">
-                  {related.featuredImage && (
-                    <div class="aspect-video overflow-hidden">
-                      <img
-                        src={related.featuredImage}
-                        alt={related.title}
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
-                  <div class="p-6">
-                    <p class="text-xs font-bold text-yeti-600 uppercase tracking-wider mb-2">
-                      {new Date(related.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </p>
-                    <h3 class="text-lg font-bold text-slate-900 mb-3 group-hover:text-yeti-700 transition-colors line-clamp-2">
-                      {related.title}
-                    </h3>
-                    <p class="text-slate-600 text-sm line-clamp-2">
-                      {related.excerpt}
-                    </p>
-                    <span class="inline-flex items-center mt-4 text-sm font-semibold text-yeti-600 group-hover:text-yeti-700">
-                      Read more
-                      <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                      </svg>
-                    </span>
-                  </div>
-                </a>
-              ))}
-            </div>
-            <div class="text-center mt-10">
-              <a href={`/${category}`} class="inline-flex items-center px-6 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-yeti-100 hover:text-yeti-700 transition-all">
-                View all {categoryName} articles
-                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                </svg>
-              </a>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <!-- Cross-Category Posts Section (for broader internal linking / SEO) -->
-      {crossCategoryPosts.length > 0 && (
-        <section class="py-16 px-6 bg-slate-50 border-t border-slate-200">
-          <div class="max-w-6xl mx-auto">
-            <div class="text-center mb-12">
-              <h2 class="text-3xl md:text-4xl font-bold text-slate-900 font-serif mb-4">More from Startup Yeti</h2>
-              <p class="text-slate-600">Explore insights across all our topics</p>
-            </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {crossCategoryPosts.map((post) => (
-                <a href={`/${post.category}/${post.slug}`} class="group block bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg hover:border-yeti-300 transition-all duration-300">
-                  {post.featuredImage && (
-                    <div class="aspect-video overflow-hidden">
-                      <img
-                        src={post.featuredImage}
-                        alt={post.title}
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
-                  <div class="p-4">
-                    <span class="inline-block px-2 py-1 bg-yeti-50 text-yeti-700 text-xs font-bold rounded-full mb-2">
-                      {post.categoryName}
-                    </span>
-                    <h3 class="text-sm font-bold text-slate-900 group-hover:text-yeti-700 transition-colors line-clamp-2">
-                      {post.title}
-                    </h3>
-                  </div>
-                </a>
-              ))}
-            </div>
-            <div class="text-center mt-10">
-              <a href="/blog" class="inline-flex items-center px-6 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-yeti-50 hover:border-yeti-300 hover:text-yeti-700 transition-all">
-                Browse all articles
-                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                </svg>
-              </a>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <!-- CTA Section -->
-      <section class="py-20 px-6 bg-gradient-to-b from-slate-50 to-white">
-        <div class="max-w-4xl mx-auto text-center">
-          <div class="glass border-slate-300 rounded-3xl p-12 shadow-2xl">
-            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4 font-serif">
-              Get More Tactical Advice
-            </h2>
-            <p class="text-lg text-slate-600 mb-8 max-w-2xl mx-auto">
-              Get weekly insights on building and growing your startup. No spam, unsubscribe anytime.
-            </p>
-            <form class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto" data-newsletter-form>
-              <input
-                type="email" autocomplete="email"
-                placeholder="Enter your email"
-                class="flex-1 px-6 py-4 rounded-xl border-2 border-slate-200 focus:border-yeti-500 focus:ring-2 focus:ring-yeti-500 transition-all"
-                required
-              />
-              <button
-                type="submit"
-                class="px-8 py-4 rounded-xl bg-gradient-to-r from-yeti-600 to-yeti-700 text-white font-bold hover:from-yeti-700 hover:to-yeti-800 shadow-lg hover:shadow-glow transition-all whitespace-nowrap"
-              >
-                Subscribe
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Enhanced Footer with Category Links -->
-    <footer class="bg-slate-900 text-white py-16">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="grid md:grid-cols-4 gap-12 mb-12">
-          <!-- Logo & About -->
-          <div class="md:col-span-1">
-            <div class="h-16 mb-4">
-              <img src="/footer logo.png" class="h-full w-auto" alt="Startup Yeti" />
-            </div>
-            <p class="text-slate-400 text-sm">Helping founders build and scale successful startups with actionable insights.</p>
-        <button
-          type="button"
-          class="pref-source-btn mt-5 inline-flex items-center gap-2.5 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:border-yeti-400 hover:text-white"
-        >
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-          </svg>
-          Make us preferred on Google
-        </button>
-          </div>
-
-          <!-- Categories -->
-          <div>
-            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Categories</h4>
-            <ul class="space-y-2 text-sm">
-              <li><a href="/startup" class="text-slate-400 hover:text-yeti-400 transition-colors">Startup</a></li>
-              <li><a href="/business" class="text-slate-400 hover:text-yeti-400 transition-colors">Business</a></li>
-              <li><a href="/productivity" class="text-slate-400 hover:text-yeti-400 transition-colors">Productivity</a></li>
-              <li><a href="/team-management" class="text-slate-400 hover:text-yeti-400 transition-colors">Team Management</a></li>
-              <li><a href="/remote-work" class="text-slate-400 hover:text-yeti-400 transition-colors">Remote Work</a></li>
-            </ul>
-          </div>
-
-          <!-- More Topics -->
-          <div>
-            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">More Topics</h4>
-            <ul class="space-y-2 text-sm">
-              <li><a href="/marketing" class="text-slate-400 hover:text-yeti-400 transition-colors">Marketing</a></li>
-              <li><a href="/innovation" class="text-slate-400 hover:text-yeti-400 transition-colors">Innovation</a></li>
-              <li><a href="/founder-wellbeing" class="text-slate-400 hover:text-yeti-400 transition-colors">Founder Wellbeing</a></li>
-            </ul>
-          </div>
-
-          <!-- Quick Links -->
-          <div>
-            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Quick Links</h4>
-            <ul class="space-y-2 text-sm">
-              <li><a href="/" class="text-slate-400 hover:text-yeti-400 transition-colors">Home</a></li>
-              <li><a href="/blog" class="text-slate-400 hover:text-yeti-400 transition-colors">All Articles</a></li>
-              <li><a href="/resources" class="text-slate-400 hover:text-yeti-400 transition-colors">Resources</a></li>
-              <li><a href="/privacy-policy" class="text-slate-400 hover:text-yeti-400 transition-colors">Privacy Policy</a></li>
-              <li><a href="https://www.linkedin.com/company/startup-yeti/" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-yeti-400 transition-colors">LinkedIn</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="border-t border-slate-800 pt-8">
-          <p class="text-slate-500 text-sm text-center">&copy; {new Date().getFullYear()} Startup Yeti. All rights reserved.</p>
-        </div>
+          </figure>
+        )}
       </div>
-    </footer>
+    </div>
+  </section>
 
-    <!-- Newsletter Form Handler -->
-    <script is:inline src="/js/newsletter.js"></script>
+  <div class="wrap post-layout">
+    {toc.length > 1 ? (
+      <aside class="toc" aria-label="On this page">
+        <span class="label">On this page</span>
+        <ol id="tocList">{toc.map((h) => <li><a href={`#${h.id}`} data-target={h.id}>{h.text}</a></li>)}</ol>
+      </aside>
+    ) : <div />}
 
-    <script>
-      // Reading progress bar
-      (function() {
-        const progressBar = document.getElementById('reading-progress');
+    <article class="article">
+      {toc.length > 1 && (
+        <details class="toc-mobile">
+          <summary>On this page</summary>
+          <ol>{toc.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+        </details>
+      )}
 
-        window.addEventListener('scroll', () => {
-          const windowHeight = window.innerHeight;
-          const documentHeight = document.documentElement.scrollHeight;
-          const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-          const scrollPercent = (scrollTop / (documentHeight - windowHeight)) * 100;
-          progressBar.style.width = scrollPercent + '%';
-        });
-      })();
-    </script>
-    <script is:inline async preferred-sources-control="manual" src="https://news.google.com/swg/js/v1/publisher.js"></script>
-    <script is:inline>
-      (self.PREFERRED_SOURCE = self.PREFERRED_SOURCE || []).push(function (ps) {
-        ps.init({ theme: 'light', lang: 'en' });
-        document.querySelectorAll('.pref-source-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            ps.addPreferredSource();
-          });
-        });
-      });
-    </script>
-  </body>
-</html>
+      <div class="prose" set:html={displayContent} />
+
+      <!-- Resource CTA: injected via template, appears on all posts -->
+      <aside class="resource-cta">
+        <div>
+          <span class="label o">Free resource</span>
+          <h3>Is Your PLG Funnel Leaking?</h3>
+          <p>Take our free 10-question self-audit to find exactly where your product-led growth is stalling, and whether brand-led growth is the fix.</p>
+        </div>
+        <a class="btn btn-dark" href="/resources/plg-brand-audit-checklist">Take the Free Audit <span class="arrow" aria-hidden="true">→</span></a>
+      </aside>
+
+      {post.tags.nodes.length > 0 && (
+        <div class="post-tags"><span class="label">Tags</span>{post.tags.nodes.map((tag) => <span>{tag.name}</span>)}</div>
+      )}
+
+      <div class="post-end">
+        <div class="author">
+          <Avatar src={authorPhoto} name={authorName} />
+          <div>
+            <h3>Written by {member ? member.name : authorName}</h3>
+            {member && <p>{member.bio}</p>}
+            <p><a href="/about">About the team</a></p>
+          </div>
+        </div>
+        {showCalc ? (
+          <div class="next">
+            <span class="label">Next step</span>
+            <h3>Check your own numbers</h3>
+            <p>Run your LTV, LTV:CAC ratio, net MRR growth and CAC payback through the free calculator.</p>
+            <div><a class="btn btn-white" href="/calculator">Open the calculator <span class="arrow" aria-hidden="true">→</span></a></div>
+          </div>
+        ) : (
+          <div class="next">
+            <span class="label">Next step</span>
+            <h3>Get one guide a week</h3>
+            <p>New guides by email as they ship. Unsubscribe any time.</p>
+            <div><a class="btn btn-white" href="#signup">Sign up <span class="arrow" aria-hidden="true">→</span></a></div>
+          </div>
+        )}
+      </div>
+    </article>
+  </div>
+
+  <!-- Related Posts Section (for internal linking / SEO) -->
+  {relatedPosts.length > 0 && (
+    <section class="section band-contour">
+      <div class="wrap">
+        <div class="head"><div><span class="label o">Keep reading</span><h2>Related Articles</h2><p class="muted">Continue exploring more insights in {categoryName}</p></div></div>
+        <GuideRows rows={relatedRows} withSummary />
+        <div class="more-link"><a class="btn btn-line" href={`/${category}`}>View all {categoryName} articles <span class="arrow" aria-hidden="true">→</span></a></div>
+      </div>
+    </section>
+  )}
+
+  <!-- Cross-Category Posts Section (for broader internal linking / SEO) -->
+  {crossCategoryPosts.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="head"><div><span class="label">Explore insights across all our topics</span><h2>More from Startup Yeti</h2></div></div>
+        <div class="cross">
+          {crossCategoryPosts.map((p) => (
+            <a href={`/${p.category}/${p.slug}`}><span class="c">{p.categoryName}</span><h3>{p.title}</h3></a>
+          ))}
+        </div>
+        <div class="more-link"><a class="btn btn-line" href="/blog">Browse all articles <span class="arrow" aria-hidden="true">→</span></a></div>
+      </div>
+    </section>
+  )}
+
+  <section class="section flush-top" id="signup">
+    <div class="wrap"><Signup /></div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Reading progress bar and the active table-of-contents link.
+  const bar = document.getElementById('progressBar');
+  const article = document.querySelector<HTMLElement>('.article');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#tocList a'));
+  const heads = links.map((a) => document.getElementById(a.dataset.target!)).filter((h): h is HTMLElement => !!h);
+  const update = () => {
+    if (!bar || !article) return;
+    const r = article.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (-r.top + 120) / Math.max(r.height - window.innerHeight * 0.6, 1)));
+    bar.style.width = `${p * 100}%`;
+    let active: string | null = null;
+    heads.forEach((h) => { if (h.getBoundingClientRect().top < 160) active = h.id; });
+    links.forEach((a) => a.classList.toggle('active', a.dataset.target === active));
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+  document.querySelectorAll<HTMLAnchorElement>('.toc-mobile a').forEach((a) =>
+    a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')));
+</script>
