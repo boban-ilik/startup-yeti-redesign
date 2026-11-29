@@ -1,0 +1,122 @@
+---
+import '../styles/home.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicIcon from '../components/TopicIcon.astro';
+import GuideRows from '../components/GuideRows.astro';
+import TeamList from '../components/TeamList.astro';
+import CalcPromo from '../components/CalcPromo.astro';
+import Signup from '../components/Signup.astro';
+import { topics, firstTimerPath } from '../data/site';
+import { getGuides, guideUrl } from '../lib/guides';
+
+const guides = await getGuides();
+const countFor = (slug: string) => guides.filter((g) => g.data.topic === slug).length;
+const recent = guides.slice(0, 3);
+const path = firstTimerPath
+  .map((step) => ({ ...step, guide: guides.find((g) => g.id === step.slug) }))
+  .filter((s) => s.guide);
+// "100+" style: rounded down to the nearest ten once there are ten or more guides.
+const guideCount = guides.length >= 10 ? `${Math.floor(guides.length / 10) * 10}+` : String(guides.length);
+const pathMinutes =path.reduce((n, s) => n + (s.guide?.data.readTime ?? 0), 0);
+---
+<BaseLayout>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="label o">Tactical guides for early-stage founders</span>
+        <h1>Startup advice from founders <em>who've been there.</em></h1>
+        <p class="lead">Guides on marketing, pricing, operations and remote teams, written by people running a SaaS company.</p>
+        <div class="routes">
+          <a class="route" href="#trail">
+            <TopicIcon name="check" class="mark" />
+            <span><b>New to this? Start here</b><span class="s">Five guides, in order, from idea to first customers.</span></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <form class="search" action="/search" method="get" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <label class="sr-only" for="heroSearch">Search guides</label>
+          <input id="heroSearch" name="q" type="search" placeholder="Know what you need? Try “churn rate”" />
+        </form>
+      </div>
+      <div class="hero-art">
+        <svg viewBox="0 0 480 480" aria-hidden="true">
+          <circle cx="360" cy="120" r="64" fill="#F97316" />
+          <circle cx="78" cy="92" r="11" fill="none" stroke="#0284C7" stroke-width="3" />
+          <rect x="410" y="290" width="20" height="20" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" transform="rotate(20 420 300)" />
+          <path d="M52 240h18M61 231v18" stroke="#F97316" stroke-width="3" stroke-linecap="round" />
+          <rect x="0" y="420" width="480" height="60" fill="#E0F2FE" />
+          <rect x="40" y="424" width="120" height="6" rx="3" fill="#FFFFFF" />
+          <rect x="300" y="442" width="90" height="6" rx="3" fill="#FFFFFF" />
+        </svg>
+        <img class="hero-yeti" src="/art/yeti-hero-wave.png" alt="The StartupYeti mascot waving hello and holding a trail map" width="720" height="720" fetchpriority="high" />
+        <div class="hero-note"><i></i>{guideCount} guides, free, no signup</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section flush-top">
+    <div class="wrap">
+      <div class="head"><div><span class="label o">Explore topics</span><h2>Pick a topic</h2></div></div>
+      <div class="topics">
+        {topics.map((t) => (
+          <a class="topic" href={`/${t.slug}`}>
+            <TopicIcon name={t.icon} />
+            <h3>{t.name}</h3>
+            <p>{t.blurb}</p>
+            <span class="n">{countFor(t.slug)} guides</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {path.length > 0 && (
+    <section class="section band-contour" id="trail">
+      <div class="wrap path-grid">
+        <div class="path-intro">
+          <span class="label o">The first-timer's path</span>
+          <h2>New to this? Read these {path.length === 5 ? 'five' : path.length}, <em>in this order.</em></h2>
+          <p class="muted">Each one builds on the last. About {pathMinutes} minutes in total.</p>
+        </div>
+        <ol class="steps">
+          {path.map((s) => (
+            <li>
+              <img class="sy" src={s.yeti} alt="" width="480" height="480" loading="lazy" />
+              <a href={guideUrl(s.guide!)}>{s.guide!.data.title}<small>{s.summary}</small></a>
+              <span class="t">{s.guide!.data.readTime} min</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap about">
+      <div class="about-copy">
+        <span class="label">About us</span>
+        <h2>Built by founders, for founders.</h2>
+        <p>StartupYeti wasn't built by content marketers. We run remote teams, build SaaS products, and check every number before a guide ships.</p>
+        <p><a href="/about">More about the team →</a></p>
+      </div>
+      <TeamList />
+    </div>
+  </section>
+
+  <CalcPromo />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="label o">Recent guides</span><h2>Fresh from the team</h2></div>
+        <a class="btn btn-line" href="/search">View all guides <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <GuideRows guides={recent} withSummary />
+    </div>
+  </section>
+
+  <section class="section flush-top" id="signup">
+    <div class="wrap"><Signup /></div>
+  </section>
+</BaseLayout>

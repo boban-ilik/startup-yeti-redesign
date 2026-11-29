@@ -1,0 +1,26 @@
+---
+import { topics } from '../data/site';
+const first = topics.slice(0, 5);
+const rest = topics.slice(5);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <img src="/art/logo-white.png" alt="StartupYeti" width="600" height="192" loading="lazy" />
+      <p>Tactical guides for early-stage founders, from a team that runs a remote SaaS company.</p>
+    </div>
+    <div><h2>Topics</h2><ul>{first.map((t) => <li><a href={`/${t.slug}`}>{t.name}</a></li>)}</ul></div>
+    <div><h2>More topics</h2><ul>{rest.map((t) => <li><a href={`/${t.slug}`}>{t.name}</a></li>)}</ul></div>
+    <div>
+      <h2>StartupYeti</h2>
+      <ul>
+        <li><a href="/about">About</a></li>
+        <li><a href="/calculator">SaaS calculator</a></li>
+        <li><a href="/search">Search guides</a></li>
+        <li><a href="/privacy-policy">Privacy policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom"><span>© {year} StartupYeti</span><span>Made remotely, fuelled by cocoa.</span></div>
+</footer>

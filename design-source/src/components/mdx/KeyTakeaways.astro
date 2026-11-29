@@ -1,0 +1,14 @@
+---
+// Use in a guide (.mdx):  <KeyTakeaways> - point one ... </KeyTakeaways>
+import TopicIcon from '../TopicIcon.astro';
+import type { IconName } from '../../data/site';
+interface Props { icon?: IconName; title?: string }
+const { icon = 'startup', title = 'Key takeaways' } = Astro.props;
+---
+<div class="box box-key">
+  <TopicIcon name={icon} />
+  <div>
+    <h3>{title}</h3>
+    <slot />
+  </div>
+</div>

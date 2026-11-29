@@ -1,0 +1,36 @@
+---
+import { site } from '../data/site';
+const action = site.newsletterAction;
+---
+<div class="signup">
+  <div class="signup-copy">
+    <span class="label o">Get the guides</span>
+    <h2>One tactical guide a week, in your inbox</h2>
+    <p>New guides as they ship. Unsubscribe any time.</p>
+    <form class="signup-form" method="post" action={action || undefined} data-live={action ? 'true' : 'false'}>
+      <label class="sr-only" for="signupEmail">Email address</label>
+      <input id="signupEmail" name="email" type="email" autocomplete="email" placeholder="you@startup.com" required />
+      <button class="btn btn-dark" type="submit">Send me the guides</button>
+    </form>
+    <p class="note" role="status">No spam. One email a week at most.</p>
+  </div>
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <rect x="30" y="56" width="140" height="96" rx="12" fill="#144562" />
+    <path d="M30 68 100 116 170 68" fill="none" stroke="#FFF7ED" stroke-width="5" stroke-linejoin="round" />
+    <circle cx="164" cy="56" r="18" fill="#F97316" />
+    <circle cx="40" cy="30" r="7" fill="none" stroke="#0284C7" stroke-width="3" />
+    <rect x="150" y="164" width="14" height="14" rx="3" fill="#06B6D4" transform="rotate(20 157 171)" />
+  </svg>
+</div>
+
+<script>
+  // Until site.newsletterAction is set, the form thanks the reader and sends nothing.
+  document.querySelectorAll<HTMLFormElement>('.signup-form[data-live="false"]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const note = form.parentElement?.querySelector('.note');
+      if (note) note.textContent = "Thanks! You're on the list.";
+      form.reset();
+    });
+  });
+</script>

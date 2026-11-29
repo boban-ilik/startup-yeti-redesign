@@ -1,0 +1,65 @@
+---
+// Simple search over guide titles, descriptions and subjects. The index is built into the page,
+// so it needs no server or service. For full-text search later, Pagefind (pagefind.app) is a good fit.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideRows from '../components/GuideRows.astro';
+import { getGuides } from '../lib/guides';
+import { getTopic } from '../data/site';
+
+const guides = await getGuides();
+const index = guides.map((g) => ({
+  id: g.id,
+  text: [g.data.title, g.data.description, g.data.subtopic, getTopic(g.data.topic)?.name].join(' ').toLowerCase(),
+}));
+---
+<BaseLayout title="Search guides" description="Search every StartupYeti guide." noindex>
+  <style>
+    .search-page{display:grid;gap:1.5rem;padding-block:2rem 1rem}
+    .search-box{display:flex;gap:.6rem;flex-wrap:wrap;max-width:640px}
+    .search-box input{flex:1 1 260px;min-width:0;font:inherit;padding:.85rem 1.2rem;border-radius:999px;border:1.5px solid var(--line-strong);color:var(--ink)}
+    .search-box input:focus{outline:0;border-color:var(--sky)}
+  </style>
+  <section class="cat-hero">
+    <div class="wrap search-page">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Search</span></nav>
+      <h1>Search <em>the guides</em></h1>
+      <form class="search-box" role="search" action="/search" method="get">
+        <label class="sr-only" for="q">Search guides</label>
+        <input id="q" name="q" type="search" placeholder="Try “churn rate” or “pricing”" autocomplete="off" />
+        <button class="btn btn-dark" type="submit">Search</button>
+      </form>
+      <p class="muted" id="count" role="status">{guides.length} guides</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:2.5rem">
+    <div class="wrap">
+      <GuideRows guides={guides} withSummary id="results" />
+    </div>
+  </section>
+  <script type="application/json" id="searchIndex" set:html={JSON.stringify(index)} />
+</BaseLayout>
+
+<script>
+  const index: { id: string; text: string }[] = JSON.parse(document.getElementById('searchIndex')!.textContent || '[]');
+  const input = document.getElementById('q') as HTMLInputElement;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('#results .row'));
+  const count = document.getElementById('count')!;
+  const run = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    rows.forEach((row, i) => {
+      const hit = words.every((w) => index[i].text.includes(w));
+      row.hidden = !hit;
+      if (hit) n++;
+    });
+    count.textContent = words.length ? `${n} ${n === 1 ? 'guide matches' : 'guides match'} “${input.value.trim()}”` : `${rows.length} guides`;
+  };
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  input.addEventListener('input', () => {
+    run();
+    const url = input.value ? `?q=${encodeURIComponent(input.value)}` : location.pathname;
+    history.replaceState(null, '', url);
+  });
+  input.closest('form')!.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  run();
+</script>

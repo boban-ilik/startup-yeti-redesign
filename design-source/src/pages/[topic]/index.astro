@@ -1,0 +1,129 @@
+---
+import '../../styles/category.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicIcon from '../../components/TopicIcon.astro';
+import GuideRows from '../../components/GuideRows.astro';
+import { topics, type Topic } from '../../data/site';
+import { getGuides, guideUrl } from '../../lib/guides';
+
+export function getStaticPaths() {
+  return topics.map((topic) => ({ params: { topic: topic.slug }, props: { topic } }));
+}
+
+const { topic } = Astro.props as { topic: Topic };
+const PAGE = 8; // guides shown before "Show more"
+const guides = (await getGuides()).filter((g) => g.data.topic === topic.slug);
+const starters = (topic.starters ?? [])
+  .map((slug) => guides.find((g) => g.id === slug))
+  .filter((g) => g !== undefined)
+  .slice(0, 3);
+// Only offer subtopic filters that have at least one guide.
+const usedTags = topic.subtopics.filter((s) => guides.some((g) => g.data.subtopic === s));
+const others = topics.filter((t) => t.slug !== topic.slug);
+---
+<BaseLayout title={`${topic.name} guides`} description={topic.intro} current={topic.slug}>
+  <section class="cat-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{topic.name}</span></nav>
+      <div class="cat-grid">
+        <div class="cat-copy">
+          <span class="label o">{guides.length} {guides.length === 1 ? 'guide' : 'guides'}</span>
+          <h1>{topic.name}</h1>
+          <p class="lead">{topic.intro}</p>
+          {usedTags.length > 1 && (
+            <div class="tags" role="group" aria-label="Filter by subject">
+              <button type="button" aria-pressed="true" data-tag="">All</button>
+              {usedTags.map((s) => <button type="button" aria-pressed="false" data-tag={s}>{s}</button>)}
+            </div>
+          )}
+        </div>
+        <div class="cat-art">
+          <svg viewBox="0 0 400 320" aria-hidden="true">
+            <circle cx="78" cy="78" r="34" fill="#F97316" />
+            <circle cx="340" cy="150" r="9" fill="none" stroke="#0284C7" stroke-width="3" />
+            <path d="M40 200h14M47 193v14" stroke="#F97316" stroke-width="3" stroke-linecap="round" />
+            <rect x="352" y="232" width="16" height="16" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" transform="rotate(20 360 240)" />
+            <rect x="0" y="286" width="400" height="34" fill="#E0F2FE" />
+          </svg>
+          {topic.art
+            ? <img src={topic.art} alt={topic.artAlt ?? ''} width="720" height="720" fetchpriority="high" />
+            : <TopicIcon name={topic.icon} class="big-icon" />}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {starters.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="head"><div><span class="label o">New to {topic.name}?</span><h2>Start with these {starters.length === 3 ? 'three' : starters.length}</h2></div></div>
+        <div class="trio">
+          {starters.map((g, i) => (
+            <a href={guideUrl(g)}><span class="k">{i + 1}</span><h3>{g.data.title}</h3><p>{g.data.description}</p></a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class={starters.length > 0 ? 'section flush-top' : 'section'}>
+    <div class="wrap">
+      <div class="head">
+        <div><h2>All {topic.name} guides</h2></div>
+        {guides.length > 1 && (
+          <div class="seg" role="group" aria-label="Sort guides">
+            <button type="button" aria-pressed="true" data-sort="date">Newest</button>
+            <button type="button" aria-pressed="false" data-sort="pop">Most read</button>
+          </div>
+        )}
+      </div>
+      {guides.length > 0
+        ? <GuideRows guides={guides} id="catRows" />
+        : <p class="empty">The first {topic.name.toLowerCase()} guides are on their way. <a href="/#signup">Get them by email</a> when they ship.</p>}
+      {guides.length > PAGE && (
+        <div class="more"><button class="btn btn-line" type="button" id="moreBtn">Show more guides <span class="muted" style="font-weight:500">({guides.length - PAGE} more)</span></button></div>
+      )}
+    </div>
+  </section>
+
+  <section class="section band-contour">
+    <div class="wrap">
+      <div class="head"><div><span class="label">Keep exploring</span><h2>Other topics</h2></div></div>
+      <div class="others">
+        {others.map((t) => <a href={`/${t.slug}`}><TopicIcon name={t.icon} />{t.short}</a>)}
+      </div>
+    </div>
+  </section>
+
+<script define:vars={{ PAGE }}>
+  const list = document.getElementById('catRows');
+  if (list) {
+    const rows = Array.from(list.children);
+    const more = document.getElementById('moreBtn');
+    let sort = 'date', tag = '', expanded = false;
+    const render = () => {
+      const items = rows.slice().sort((a, b) =>
+        sort === 'pop' ? a.dataset.pop - b.dataset.pop || a.dataset.i - b.dataset.i : a.dataset.i - b.dataset.i);
+      let shown = 0;
+      items.forEach((r) => {
+        const match = !tag || r.dataset.tag === tag;
+        const visible = match && (expanded || tag !== '' || shown < PAGE);
+        if (visible) shown++;
+        r.hidden = !visible;
+        list.appendChild(r);
+      });
+      if (more) more.parentElement.hidden = expanded || tag !== '';
+    };
+    document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      sort = b.dataset.sort; render();
+    }));
+    document.querySelectorAll('.tags button').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('.tags button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      tag = b.dataset.tag; render();
+    }));
+    if (more) more.addEventListener('click', () => { expanded = true; render(); });
+    render();
+  }
+</script>
+</BaseLayout>
