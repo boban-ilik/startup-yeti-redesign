@@ -188,9 +188,14 @@ td.num b{color:var(--ink)}
 .pref-source-btn{justify-self:start;display:inline-flex;align-items:center;gap:.6rem;font:500 .88rem/1.2 var(--font-body);color:var(--on-navy);background:transparent;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.6rem 1rem;cursor:pointer}
 .pref-source-btn:hover{border-color:#fff;color:#fff}
 .anchor{display:block;position:relative;top:calc(-1 * var(--header-h))}
-/* Notification and success state set by public/js/newsletter.js (it uses these utility class names). */
-body > div[class^="fixed top-32"]{position:fixed;top:7rem;right:1.25rem;left:auto;z-index:70;max-width:28rem;padding:1rem 1.4rem;border-radius:14px;font-weight:600;color:#fff;background:var(--ink);box-shadow:0 12px 32px -12px rgba(15,23,42,.5);transition:transform .3s}
-body > div[class*="bg-green-500"]{background:var(--good)}
-body > div[class*="bg-red-500"]{background:#B91C1C}
-@media (max-width:520px){body > div[class^="fixed top-32"]{left:1rem;right:1rem}}
-.btn.bg-green-600{background:var(--good);color:#fff}
+/* Newsletter feedback set by public/js/newsletter.js */
+.sy-toast{position:fixed;top:7rem;right:1.25rem;z-index:70;max-width:28rem;padding:1rem 1.4rem;border-radius:14px;font-weight:600;color:#fff;background:var(--ink);box-shadow:0 12px 32px -12px rgba(15,23,42,.5);transition:opacity .3s,transform .3s}
+.sy-toast--success{background:var(--good)}
+.sy-toast--error{background:#B91C1C}
+.sy-toast.is-leaving{opacity:0;transform:translateX(24px)}
+@media (max-width:520px){.sy-toast{left:1rem;right:1rem}}
+.btn.is-done{background:var(--good);color:#fff}
+.signup .note[data-state="success"]{color:var(--good);font-weight:600}
+.signup .note[data-state="error"]{color:#B91C1C;font-weight:600}
+/* Honeypot field: off-screen for people, still in the form for bots. */
+.hp-field{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}

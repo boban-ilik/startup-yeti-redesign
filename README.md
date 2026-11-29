@@ -47,3 +47,30 @@ Feel free to check [our documentation](https://docs.astro.build) or jump into ou
 WordPress GraphQL endpoint: https://www.startupyeti.com/graphql
 
 See CLOUDFLARE-SETUP.md for deployment instructions.
+
+## Newsletter signup (Mailchimp, double opt-in)
+
+The signup forms post to `POST /api/newsletter`. That endpoint is the Worker in `worker/index.js`
+(`main` in `wrangler.toml`; only `/api/*` reaches it, everything else is served from `dist/`).
+It adds the address to Mailchimp with `status: "pending"`, so Mailchimp sends the confirmation
+email, and tags it `website-newsletter`. Until both secrets below are set, the endpoint answers
+`503 {"success": false, "error": "Newsletter signup is temporarily unavailable."}` and the form
+shows that error.
+
+Set the two secrets once (the site owner does this; never commit the values):
+
+```bash
+npx wrangler secret put MAILCHIMP_API_KEY
+npx wrangler secret put MAILCHIMP_LIST_ID
+```
+
+Each command prompts for the value and stores it encrypted on the `startup-yeti-redesign` Worker.
+Where to find the values in Mailchimp:
+
+- **MAILCHIMP_API_KEY:** profile icon > Profile > Extras > API keys > Create A Key. The key ends in
+  your data center, for example `-us21`; keep that suffix, the Worker uses it to pick the API host.
+- **MAILCHIMP_LIST_ID:** Audience > All contacts > Settings > Audience name and defaults >
+  "Audience ID" (a short code like `a1b2c3d4e5`).
+
+The `functions/` directory (including `_middleware.js`) is a Cloudflare Pages Functions layout and
+does not run on Workers. The older `NEWSLETTER-SETUP.md` and `MAILCHIMP_SETUP.md` describe that Pages setup.
