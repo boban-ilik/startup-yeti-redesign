@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
 import { NOINDEX_PATHS } from './src/data/noindex.js';
 
@@ -11,10 +10,11 @@ export default defineConfig({
     format: 'file'
   },
   integrations: [
-    tailwind(),
     sitemap({
       filter: (page) =>
         !page.includes('/debug') &&
+        // noindexed utility pages (Summit design)
+        !/\/(search|404)$/.test(new URL(page).pathname) &&
         !page.includes('/admin') &&
         !page.includes('/sales/') &&
         !page.includes('/trends/') &&

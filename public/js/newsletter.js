@@ -1,95 +1,91 @@
 // Newsletter Form Handler
-// Handles all newsletter form submissions across the site
+// Handles every form[data-newsletter-form] on the site: posts {email, website} to /api/newsletter
+// (the Worker in worker/index.js, which adds the address to Mailchimp with double opt-in).
+// "website" is a honeypot field that real visitors never see or fill.
 
-(function() {
-  // Handle all newsletter forms
-  const forms = document.querySelectorAll('form[data-newsletter-form]');
+(function () {
+  var forms = document.querySelectorAll('form[data-newsletter-form]');
 
-  forms.forEach(form => {
-    form.addEventListener('submit', async (e) => {
+  forms.forEach(function (form) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
-      const emailInput = form.querySelector('input[type="email"]');
-      const submitButton = form.querySelector('button[type="submit"]');
-      const email = emailInput.value.trim();
+      var emailInput = form.querySelector('input[type="email"]');
+      var trap = form.querySelector('input[name="website"]');
+      var submitButton = form.querySelector('button[type="submit"]');
+      var status = form.parentElement && form.parentElement.querySelector('[data-newsletter-status]');
+      var email = emailInput.value.trim();
+      var trapValue = trap ? trap.value : '';
 
       if (!email) return;
 
-      // Disable form during submission
       submitButton.disabled = true;
-      const originalButtonText = submitButton.textContent;
+      var originalButtonText = submitButton.textContent;
       submitButton.textContent = 'Subscribing...';
 
       try {
-        const response = await fetch('/api/newsletter', {
+        var response = await fetch('/api/newsletter', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, website: trapValue })
         });
 
-        const data = await response.json();
+        var data = null;
+        try { data = await response.json(); } catch (err) { data = null; }
 
-        if (data.success) {
-          // Success!
+        if (data && data.success) {
           emailInput.value = '';
-          submitButton.textContent = '✓ Subscribed!';
-          submitButton.classList.add('bg-green-600');
+          submitButton.textContent = 'Subscribed';
+          submitButton.classList.add('is-done');
 
-          // GA4 key event — fires only for non-bot sessions (window.syTrack is
-          // undefined when analytics.js short-circuits a bot).
-          if (window.syTrack) {
+          // GA4 key event: real signups only. Fires only for non-bot sessions
+          // (window.syTrack is undefined when analytics.js short-circuits a bot)
+          // and never when the honeypot was filled.
+          if (window.syTrack && !trapValue) {
             window.syTrack('newsletter_signup', { location: window.location.pathname });
           }
 
-          // Show success message
-          showNotification('Success! Check your email to confirm.', 'success');
+          var message = data.message || 'Check your inbox to confirm your subscription.';
+          setStatus(status, message, 'success');
+          showNotification(message, 'success');
 
-          // Reset button after 3 seconds
-          setTimeout(() => {
+          setTimeout(function () {
             submitButton.textContent = originalButtonText;
             submitButton.disabled = false;
-            submitButton.classList.remove('bg-green-600');
+            submitButton.classList.remove('is-done');
           }, 3000);
-
         } else {
-          throw new Error(data.error || 'Subscription failed');
+          throw new Error((data && data.error) || 'Something went wrong. Please try again.');
         }
-
       } catch (error) {
-        console.error('Newsletter error:', error);
-        showNotification(error.message || 'Failed to subscribe. Please try again.', 'error');
-
+        var text = error && error.message && !/JSON|fetch|network/i.test(error.message)
+          ? error.message
+          : 'Something went wrong. Please try again.';
+        setStatus(status, text, 'error');
+        showNotification(text, 'error');
         submitButton.textContent = originalButtonText;
         submitButton.disabled = false;
       }
     });
   });
 
-  // Notification system
-  function showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `fixed top-32 right-6 z-[70] max-w-md px-6 py-4 rounded-xl shadow-2xl transform translate-x-0 transition-all duration-300 ${
-      type === 'success' ? 'bg-green-500 text-white' :
-      type === 'error' ? 'bg-red-500 text-white' :
-      'bg-slate-800 text-white'
-    }`;
-    notification.textContent = message;
+  function setStatus(el, message, type) {
+    if (!el) return;
+    el.textContent = message;
+    el.setAttribute('data-state', type);
+  }
 
+  // Toast notification (styled by .sy-toast in src/styles/global.css)
+  function showNotification(message, type) {
+    var notification = document.createElement('div');
+    notification.className = 'sy-toast sy-toast--' + (type === 'success' ? 'success' : type === 'error' ? 'error' : 'info');
+    notification.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    notification.textContent = message;
     document.body.appendChild(notification);
 
-    // Animate in
-    setTimeout(() => {
-      notification.style.transform = 'translateX(0)';
-    }, 10);
-
-    // Remove after 4 seconds
-    setTimeout(() => {
-      notification.style.transform = 'translateX(400px)';
-      setTimeout(() => {
-        document.body.removeChild(notification);
-      }, 300);
+    setTimeout(function () {
+      notification.classList.add('is-leaving');
+      setTimeout(function () { notification.remove(); }, 300);
     }, 4000);
   }
 })();

@@ -1,0 +1,53 @@
+---
+import { topics } from '../data/site';
+interface Props {
+  /** Topic slug, 'calculator' or 'about'. Marks the matching nav link as the current page. */
+  current?: string;
+}
+const { current } = Astro.props;
+const links = [
+  ...topics.filter((t) => t.inNav).map((t) => ({ href: `/${t.slug}`, label: t.name, key: t.slug })),
+  { href: '/calculator', label: 'Calculator', key: 'calculator' },
+  { href: '/about', label: 'About', key: 'about' },
+];
+const more = topics.filter((t) => !t.inNav);
+---
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Startup Yeti home"><img src="/art/logo-color.png" alt="Startup Yeti" width="600" height="191" /></a>
+    <nav class="main-nav" aria-label="Main">
+      {links.map((l) => <a href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+      <a class="nav-search" href="/search" aria-label="Search guides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></a>
+    </nav>
+    <a class="btn btn-line" href="/#signup" data-sy-cta="nav-get-the-guides">Get the guides</a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+      <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Main menu">
+    <div class="wrap">
+      {links.map((l) => <a href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+      {more.map((t) => <a href={`/${t.slug}`} aria-current={current === t.slug ? 'page' : undefined}>{t.name}</a>)}
+      <a href="/search">Search guides</a>
+      <a class="btn btn-orange" href="/#signup" data-sy-cta="nav-get-the-guides">Get the guides</a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('menuBtn')!;
+  const nav = document.getElementById('mobileNav')!;
+  const setMenu = (open: boolean) => {
+    nav.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.documentElement.classList.toggle('nav-open', open);
+  };
+  btn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  nav.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); btn.focus(); }
+  });
+  window.matchMedia('(min-width:881px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
+</script>

@@ -1,0 +1,144 @@
+---
+// Topic (category) page in the Summit design. Each src/pages/{category}.astro renders this,
+// so the URLs stay /startup, /business, ... exactly as before.
+// WordPress has no subtopics or read counts, so the design's subject filters and "Most read" sort are left out.
+import '../styles/category.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicIcon from './TopicIcon.astro';
+import GuideRows from './GuideRows.astro';
+import Signup from './Signup.astro';
+import { topics, getTopic, SITE_URL } from '../data/site';
+import { fetchPosts } from '../lib/wordpress';
+import { toRow } from '../lib/posts';
+
+interface Props { slug: string }
+const topic = getTopic(Astro.props.slug)!;
+const PAGE = 12; // posts shown before "Show more"
+
+const posts = await fetchPosts(topic.name);
+const rows = posts.map(toRow);
+const starters = (topic.starters ?? [])
+  .map((slug) => rows.find((r) => r.slug === slug))
+  .filter((r) => r !== undefined)
+  .slice(0, 3);
+const others = topics.filter((t) => t.slug !== topic.slug);
+const pageUrl = `${SITE_URL}/${topic.slug}`;
+---
+<BaseLayout
+  title={topic.metaTitle}
+  description={topic.metaDescription}
+  canonical={pageUrl}
+  ogImageWidth="1200"
+  ogImageHeight="630"
+  current={topic.slug}
+>
+  <Fragment slot="head">
+    <!-- JSON-LD Schema -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#webpage`,
+      "name": topic.name,
+      "description": topic.metaDescription,
+      "url": pageUrl,
+      "inLanguage": "en-US",
+      "isPartOf": { "@id": "https://www.startupyeti.com/#website" },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": posts.slice(0, 10).map((post, i) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "url": `https://www.startupyeti.com/${topic.slug}/${post.slug}`,
+          "name": post.title
+        }))
+      }
+    })} />
+
+    <!-- Breadcrumb Schema -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.startupyeti.com" },
+        { "@type": "ListItem", "position": 2, "name": topic.name, "item": pageUrl }
+      ]
+    })} />
+  </Fragment>
+
+  <section class="cat-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{topic.name}</span></nav>
+      <div class="cat-grid">
+        <div class="cat-copy">
+          <span class="label o">{posts.length} {posts.length === 1 ? 'article' : 'articles'}</span>
+          <h1>{topic.h1[0]} <em>{topic.h1[1]}</em></h1>
+          <p class="lead">{topic.intro}</p>
+        </div>
+        <div class="cat-art">
+          <svg viewBox="0 0 400 320" aria-hidden="true">
+            <circle cx="78" cy="78" r="34" fill="#F97316" />
+            <circle cx="340" cy="150" r="9" fill="none" stroke="#0284C7" stroke-width="3" />
+            <path d="M40 200h14M47 193v14" stroke="#F97316" stroke-width="3" stroke-linecap="round" />
+            <rect x="352" y="232" width="16" height="16" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" transform="rotate(20 360 240)" />
+            <rect x="0" y="286" width="400" height="34" fill="#E0F2FE" />
+          </svg>
+          {topic.art
+            ? <img src={topic.art} alt={topic.artAlt ?? ''} width="720" height="720" fetchpriority="high" />
+            : <TopicIcon name={topic.icon} class="big-icon" />}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {starters.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="head"><div><span class="label o">New to {topic.name}?</span><h2>Start with these {starters.length === 3 ? 'three' : starters.length}</h2></div></div>
+        <div class="trio">
+          {starters.map((r, i) => (
+            <a href={r!.url}><span class="k">{i + 1}</span><h3>{r!.title}</h3><p>{r!.summary}</p></a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class={starters.length > 0 ? 'section flush-top' : 'section'}>
+    <div class="wrap">
+      <div class="head"><div><h2>Latest {topic.name} Articles</h2></div></div>
+      {rows.length > 0
+        ? <GuideRows rows={rows} withSummary id="catRows" />
+        : <p class="empty">No articles yet. Check back soon for {topic.name.toLowerCase()} content.</p>}
+      {rows.length > PAGE && (
+        <div class="more"><button class="btn btn-line" type="button" id="moreBtn">Show more articles <span class="muted" style="font-weight:500">({rows.length - PAGE} more)</span></button></div>
+      )}
+    </div>
+  </section>
+
+  <section class="section band-contour">
+    <div class="wrap">
+      <div class="head"><div><span class="label">Keep exploring</span><h2>Other topics</h2></div></div>
+      <div class="others">
+        {others.map((t) => <a href={`/${t.slug}`}><TopicIcon name={t.icon} />{t.short}</a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="signup">
+    <div class="wrap"><Signup /></div>
+  </section>
+  <script define:vars={{ PAGE }}>
+  // Every row is in the HTML (crawlable); rows past PAGE are hidden until "Show more".
+  const list = document.getElementById('catRows');
+  const more = document.getElementById('moreBtn');
+  if (list && more) {
+    const rows = Array.from(list.children);
+    rows.forEach((r, i) => { if (i >= PAGE) r.hidden = true; });
+    more.addEventListener('click', () => {
+      rows.forEach((r) => { r.hidden = false; });
+      more.parentElement.hidden = true;
+    });
+  }
+</script>
+</BaseLayout>
+

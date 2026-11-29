@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { topics } from '../data/site';
+---
+<BaseLayout
+  title="Page not found | Startup Yeti"
+  description="The page you're after moved or never existed. Try a topic, or search the guides."
+  canonical="https://www.startupyeti.com/404"
+  robots="noindex, follow"
+>
+  <section class="cat-hero">
+    <div class="wrap">
+      <div class="cat-grid">
+        <div class="cat-copy">
+          <span class="label o">404</span>
+          <h1>This trail <em>goes nowhere.</em></h1>
+          <p class="lead">The page you're after moved or never existed. Try a topic below, or search the guides.</p>
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <a class="btn btn-dark" href="/search">Search guides</a>
+            <a class="btn btn-line" href="/">Back to home</a>
+          </div>
+          <p class="muted">{topics.map((t, i) => <>{i > 0 && ' · '}<a href={`/${t.slug}`}>{t.name}</a></>)}</p>
+        </div>
+        <div class="cat-art">
+          <svg viewBox="0 0 400 320" aria-hidden="true">
+            <circle cx="320" cy="78" r="34" fill="#F97316" />
+            <rect x="0" y="286" width="400" height="34" fill="#E0F2FE" />
+          </svg>
+          <img src="/art/yeti-404.png" alt="The Startup Yeti mascot searching with a magnifying glass" width="480" height="480" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
