@@ -1,0 +1,11 @@
+---
+// Team member photo (public/team), or a WordPress avatar for authors outside the team.
+interface Props { src?: string; name: string; size?: number }
+const { src, name, size = 56 } = Astro.props;
+const initial = name.trim().charAt(0).toUpperCase() || '?';
+---
+{src ? (
+  <img class="avatar" src={src} alt={name} width={size} height={size} loading="lazy" style={`width:${size}px;height:${size}px`} />
+) : (
+  <span class="avatar avatar-letter" aria-hidden="true" style={`width:${size}px;height:${size}px`}>{initial}</span>
+)}

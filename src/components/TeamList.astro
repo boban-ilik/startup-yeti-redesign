@@ -1,0 +1,12 @@
+---
+import Avatar from './Avatar.astro';
+import { team } from '../data/site';
+---
+<div class="people">
+  {team.map((m) => (
+    <div class="person">
+      <Avatar src={m.photo} name={m.fullName} />
+      <div><h3>{m.fullName}</h3><span class="role">{m.role}</span><p>{m.bio}</p></div>
+    </div>
+  ))}
+</div>
