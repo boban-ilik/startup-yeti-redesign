@@ -1,6 +1,0 @@
----
-import type { IconName } from '../data/site';
-interface Props { name: IconName; class?: string }
-const { name, class: cls } = Astro.props;
----
-<svg class={cls} viewBox="0 0 56 56" aria-hidden="true"><use href={`#i-${name}`} /></svg>
