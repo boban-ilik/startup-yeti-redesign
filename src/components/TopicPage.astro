@@ -127,9 +127,7 @@ const pageUrl = `${SITE_URL}/${topic.slug}`;
   <section class="section" id="signup">
     <div class="wrap"><Signup /></div>
   </section>
-</BaseLayout>
-
-<script define:vars={{ PAGE }}>
+  <script define:vars={{ PAGE }}>
   // Every row is in the HTML (crawlable); rows past PAGE are hidden until "Show more".
   const list = document.getElementById('catRows');
   const more = document.getElementById('moreBtn');
@@ -142,3 +140,5 @@ const pageUrl = `${SITE_URL}/${topic.slug}`;
     });
   }
 </script>
+</BaseLayout>
+

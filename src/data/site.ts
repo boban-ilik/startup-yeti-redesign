@@ -19,7 +19,8 @@ export interface Topic {
   /** SEO tags, unchanged from the pre-Summit category pages. */
   metaTitle: string;
   metaDescription: string;
-  /** H1 and intro, unchanged from the pre-Summit category pages. The second part renders in italics. */
+  /** H1 and intro from the pre-Summit category pages (the second H1 part renders in italics).
+   *  Intros drop the old "Learn from founders who've..." sentences (no first-hand claims). */
   h1: [string, string];
   intro: string;
   /** Yeti illustration for the topic page header. Without one, the topic icon is shown large. */
@@ -47,7 +48,7 @@ export const topics: Topic[] = [
     metaTitle: 'Business Strategy & Leadership | Startup Yeti',
     metaDescription: 'Strategic frameworks and leadership advice for scaling your business operations and achieving sustainable growth.',
     h1: ['Business Strategy', 'That Works'],
-    intro: "Strategic frameworks for growth, operations, and scaling. Learn from founders who've built sustainable businesses.",
+    intro: 'Strategic frameworks for growth, operations, and scaling.',
   },
   {
     slug: 'marketing', name: 'Marketing', short: 'Marketing', icon: 'marketing', inNav: true,
@@ -55,7 +56,7 @@ export const topics: Topic[] = [
     metaTitle: 'Marketing Strategies for Startups | Startup Yeti',
     metaDescription: 'Growth marketing tactics, content strategies, and customer acquisition frameworks for early-stage startups.',
     h1: ['Growth Marketing', 'That Scales'],
-    intro: "Proven tactics for customer acquisition, content strategy, and efficient growth. Learn from founders who've scaled.",
+    intro: 'Proven tactics for customer acquisition, content strategy, and efficient growth.',
   },
   {
     slug: 'remote-work', name: 'Remote Work', short: 'Remote Work', icon: 'remote', inNav: true,
@@ -63,7 +64,7 @@ export const topics: Topic[] = [
     metaTitle: 'Remote Work Best Practices | Startup Yeti',
     metaDescription: 'Build and manage distributed teams effectively. Tools, processes, and culture-building for remote-first organizations.',
     h1: ['Build Thriving', 'Remote Teams'],
-    intro: 'Master remote team management, culture, and productivity. Learn from founders building successful distributed teams.',
+    intro: 'Master remote team management, culture, and productivity.',
   },
   {
     slug: 'productivity', name: 'Productivity', short: 'Productivity', icon: 'productivity',
