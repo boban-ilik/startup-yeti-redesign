@@ -71,3 +71,11 @@ The draft is ready for editing only when every outline promise is fulfilled or e
 - Information gain: every brief and article names the one thing a reader cannot get from the top-ranking results, such as a reconciliation of conflicting sources, a contradiction in a widely cited source, a recomputed or corrected example, or dated primary data. Never manufacture it from invented experience.
 - FAQs answer specific founder follow-up questions. Source them from founder forum and Reddit question research first, Google's People Also Ask second, and keep each answer self-contained.
 - Close on the next useful step only: link the site calculator (https://www.startupyeti.com/calculator) when the article's metric is one it computes; otherwise point to the most useful related Startup Yeti guide. No sales pitch, no newsletter push (the site template already shows a newsletter box).
+
+## Startup Yeti readability rules (profile rules, approved 2026-11-29)
+
+- The first 120 words answer the reader's question in plain words, with the date of the figures.
+- Paragraphs have at most 3 sentences and one idea each. Numbers are rounded in prose (4.5x) and exact only in tables (4.54x).
+- At most 4 tables, each 3 to 6 rows. Jargon (EV, NTM, GRR) is defined once, in a few words, where it first appears.
+- The reader's question sets the length, typically 1,500 to 2,200 words for a metric or benchmark explainer. Nothing is added to reach a word count.
+- Corrections of other sources take one or two sentences. No history tours, no method asides inside sentences.

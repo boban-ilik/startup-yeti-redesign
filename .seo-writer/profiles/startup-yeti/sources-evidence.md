@@ -46,7 +46,7 @@ Every material claim must match its source in wording, scope, time, and certaint
 
 ## Startup Yeti evidence rules (profile rules, approved 2026-11-20)
 
-- Every benchmark figure carries publisher, report edition, data year, population, n and statistic type (median, top quartile, average, target). Values read off charts are labelled as chart-read.
+- Every benchmark figure carries publisher, report edition, data year, population, n and statistic type in research.md and in the article's tables. In running prose, a figure needs only its source and date; the remaining details (basis, population, n, statistic, chart-read, our calculation) sit in the table or in one short note under it. (Revised 2026-11-29.)
 - Before using any dated benchmark source, establish the latest edition from the publisher's own report listing or navigation and from the editions Startup Yeti articles already cite. A guessed URL returning 404 is not evidence that no newer edition exists.
 - Rules of thumb (for example "3:1", "under 12 months") appear only as attributed guidance with their earliest found origin and date, never as measured benchmarks.
 - Delivery to the owner states what was verified against a primary source and what remains unverified.

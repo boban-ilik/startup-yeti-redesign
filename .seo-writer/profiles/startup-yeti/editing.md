@@ -49,3 +49,4 @@ Approve only when the article completes the reader's job, passes its archetype c
 
 - Recompute every number, conversion and worked example in the article; a figure that does not recompute is a blocking defect.
 - After humanizing, grep the final article for em and en dashes; any hit is a blocking defect.
+- Readability gate (2026-11-29): cut anything that does not help the reader decide, then report the word count and the longest paragraph in sentences. A paragraph over 3 sentences, or padding added to reach a length, is a blocking defect.
